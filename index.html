@@ -371,7 +371,15 @@ dd { margin: 0; color: var(--musgo); }
       null
     );
   }
-  function speak(text) {
+  function clipName(text) {
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16);
+  }
+  function deviceSpeak(text) {
     try {
       const synth = window.speechSynthesis;
       if (!synth || typeof SpeechSynthesisUtterance !== "function") return false;
@@ -402,6 +410,25 @@ dd { margin: 0; color: var(--musgo); }
       return true;
     } catch {
       return false;
+    }
+  }
+  let clip = null;
+  function speak(text) {
+    try {
+      if (clip) {
+        clip.pause();
+        clip = null;
+      }
+      let dir = window.location.pathname;
+      if (!dir.endsWith("/")) dir = dir.slice(0, dir.lastIndexOf("/") + 1);
+      const audio = new Audio(dir + "audio/" + clipName(text) + ".mp3");
+      clip = audio;
+      audio.addEventListener("error", () => deviceSpeak(text), { once: true });
+      const played = audio.play();
+      if (played && played.catch) played.catch(() => deviceSpeak(text));
+      return true;
+    } catch {
+      return deviceSpeak(text);
     }
   }
 
