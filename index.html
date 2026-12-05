@@ -378,10 +378,27 @@ dd { margin: 0; color: var(--musgo); }
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "pt-BR";
       utter.rate = 0.92;
-      const voice = brazilianVoice();
-      if (voice) utter.voice = voice;
-      if (synth.paused) synth.resume();
-      synth.speak(utter);
+      const start = () => {
+        const voice = brazilianVoice();
+        if (voice) utter.voice = voice;
+        const busy = synth.speaking || synth.pending;
+        if (busy) synth.cancel();
+        window.setTimeout(() => synth.speak(utter), busy ? 50 : 0);
+      };
+      if (!(synth.getVoices() || []).length) {
+        let begun = false;
+        const once = () => {
+          if (begun) return;
+          begun = true;
+          synth.removeEventListener("voiceschanged", once);
+          start();
+        };
+        synth.addEventListener("voiceschanged", once);
+        synth.getVoices();
+        window.setTimeout(once, 400);
+        return true;
+      }
+      start();
       return true;
     } catch {
       return false;
