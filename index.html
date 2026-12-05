@@ -498,7 +498,7 @@ dd { margin: 0; color: var(--musgo); }
       <p class="hello">${esc(lesson.kicker)}</p>
       <h1>${gloss(lesson.title)}</h1>
       <p class="lede">${gloss(lesson.blurb)}</p>
-      <div class="note ${tone(lesson.id)}"><p class="note-k">Before you start</p><p>${gloss(lesson.note)}</p>${lesson.alert ? `<p class="alert"><strong>${gloss(lesson.alert)}</strong></p>` : ""}${lesson.rows && lesson.rows.length ? `<dl class="chart">${lesson.rows.map((row) => `<div class="pair-row"><dt>${gloss(row.left)}</dt><dd>${gloss(row.right)}${row.plain ? ", " + esc(row.plain) : ""}</dd></div>`).join("")}</dl>` : ""}</div>
+      <div class="note ${tone(lesson.id)}"><p class="note-k">Before you start</p><p>${gloss(lesson.note)}</p>${lesson.alert ? `<p class="alert"><strong>${gloss(lesson.alert)}</strong></p>` : ""}${lesson.rows && lesson.rows.length ? `<dl class="chart">${lesson.rows.map((row) => `<div class="pair-row"><dt>${row.plain ? "<em>" + esc(row.left) + "</em>" : gloss(row.left)}</dt><dd>${row.plain ? "<em>" + esc(row.right) + "</em>, " + esc(row.plain) : gloss(row.right)}</dd></div>`).join("")}</dl>` : ""}</div>
       <p class="hint">${lesson.items.length} exercises. A few minutes.</p>
       <button type="button" class="primary" data-act="start">Start</button>
     </main>`;
