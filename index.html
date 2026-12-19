@@ -339,6 +339,7 @@ dd { margin: 0; color: var(--musgo); }
   function solution(item) {
     if (item.kind === "choice") return item.choices[item.answer] || "";
     if (item.kind === "fill") return item.reveal;
+    if (item.kind === "listen") return item.reveal || item.speak;
     if (item.kind === "build") return item.answer.join(" ");
     return item.pairs.map((pair) => `${pair.pt} — ${pair.en}`).join("\n");
   }
@@ -539,11 +540,11 @@ dd { margin: 0; color: var(--musgo); }
     const title = screen.name === "drill" ? lessonById(screen.lessonId).title : "Mistakes";
     const sketchName = screen.name === "drill" ? sketchFor(screen.lessonId) : "notebook";
     const toneClass = screen.name === "drill" ? tone(screen.lessonId) : "tone-gold";
-    const showListen = item.kind !== "pairs" && item.speak && ((item.kind === "fill" && item.model) || (item.kind === "choice" && item.line));
+    const showListen = item.kind !== "pairs" && item.speak && ((item.kind === "fill" && item.model) || (item.kind === "choice" && item.line) || item.kind === "listen");
     const ready =
       item.kind === "choice"
         ? step.choice !== null
-        : item.kind === "fill"
+        : item.kind === "fill" || item.kind === "listen"
           ? step.text.trim().length > 0
           : item.kind === "build"
             ? step.picked.length > 0
