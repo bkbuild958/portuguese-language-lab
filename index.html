@@ -535,6 +535,7 @@ dd { margin: 0; color: var(--musgo); }
 
   function drill() {
     const item = currentItem();
+    if (!item) return "<main class='pad'><p>No item.</p><button data-act='home'>Home</button></main>";
     const items = screen.name === "drill" ? lessonById(screen.lessonId).items : screen.items;
     const kicker = screen.name === "drill" ? lessonById(screen.lessonId).kicker : "Revisão";
     const title = screen.name === "drill" ? lessonById(screen.lessonId).title : "Mistakes";
@@ -762,11 +763,12 @@ dd { margin: 0; color: var(--musgo); }
       step = blankStep(items[0]);
       render();
     } else if (act === "start" || act === "again") {
-      const lessonId = act === "again" ? screen.lessonId : screen.lessonId;
+      const lessonId = screen.lessonId;
       const lesson = lessonById(lessonId);
+      if (!lesson || !lesson.items || !lesson.items.length) return;
       screen = { name: "drill", lessonId: lesson.id, index: 0, attempts: [] };
       step = blankStep(lesson.items[0]);
-      render();
+      try { render(); } catch (e) { console.error(e); alert("Start failed: " + e.message); }
     } else if (act === "ask-reset") {
       confirmReset = true;
       render();
