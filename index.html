@@ -766,9 +766,9 @@ dd { margin: 0; color: var(--musgo); }
         ${contentGroups || `<p class="hint">No lessons in this section yet.</p>`}` : ""}
         ${showPhrases ? `<h2>Everyday phrases</h2>
         <ol class="list">${rows(phrases)}</ol>` : ""}
-        <button type="button" class="secondary" data-act="notes">Grammar notebook</button>
+        ${section !== "conjugator" ? `<button type="button" class="secondary" data-act="notes">Grammar notebook</button>
         <button type="button" class="secondary" data-act="review" ${weak.length === 0 ? "disabled" : ""}>${weak.length === 0 ? "No mistakes waiting" : `Review mistakes (${weak.length})`}</button>
-        ${progress.xp > 0 || progress.lastDay ? `<div class="reset">${confirmReset ? `<button type="button" class="secondary" data-act="keep">Keep it</button><button type="button" class="secondary" data-act="wipe">Yes, clear it</button>` : `<button type="button" class="link" data-act="ask-reset">Clear saved progress</button>`}</div>` : ""}
+        ${progress.xp > 0 || progress.lastDay ? `<div class="reset">${confirmReset ? `<button type="button" class="secondary" data-act="keep">Keep it</button><button type="button" class="secondary" data-act="wipe">Yes, clear it</button>` : `<button type="button" class="link" data-act="ask-reset">Clear saved progress</button>`}</div>` : ""}` : ""}
       </main>
     </div>`;
   }
