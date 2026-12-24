@@ -199,6 +199,8 @@ dd { margin: 0; color: var(--musgo); }
 .story-card-year { flex: 0 0 auto; font-size: 0.84rem; font-weight: 600; color: var(--folha); background: var(--folha-soft); padding: 0.28rem 0.65rem; border-radius: 999px; }
 .reading-article { max-width: 44rem; }
 .reading-hero { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.95rem; border: 1px solid var(--fio); margin: 0.85rem 0 1.1rem; display: block; background: var(--marfim); }
+.reading-list-hero { margin-top: 0; }
+.reading-list-hero + h2 { margin-top: 0.2rem; }
 .reading-title { font-family: Fraunces, Georgia, serif; font-size: 2rem; line-height: 1.12; margin: 0.2rem 0 0.25rem; color: var(--tinta); }
 .reading-byline { font-style: italic; color: var(--musgo); font-size: 1.05rem; margin: 0 0 1rem; }
 .reading-byline span { font-style: normal; font-size: 0.9rem; color: var(--ouro); }
@@ -1518,7 +1520,10 @@ dd { margin: 0; color: var(--musgo); }
         '<span class="story-card-year">' + s.year + '</span>' +
       '</button></li>'
     ).join("");
-    return '<h2>Reading Comprehension</h2>' +
+    const hero = typeof window.READING_HERO_IMAGE === "string" && window.READING_HERO_IMAGE
+      ? '<img class="reading-hero reading-list-hero" src="' + window.READING_HERO_IMAGE + '" alt="A sunlit Brazilian reading room with open vintage books and a cup of cafezinho on a wooden table, tall bookshelves, and palm fronds outside an arched colonial window">'
+      : "";
+    return hero + '<h2>Reading Comprehension</h2>' +
       '<p class="reading-lede">Ten classic Brazilian short stories ordered from most modern to earliest. Open any story to read with hoverable vocabulary definitions and five auto-graded comprehension questions.</p>' +
       '<ol class="story-list">' + cards + '</ol>';
   }
