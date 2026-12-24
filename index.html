@@ -839,11 +839,23 @@ dd { margin: 0; color: var(--musgo); }
       if (!c) return "";
       if (conjState.mode === "irregular" && !c.irregular) return "";
       const map = [0,1,2,2,3,4,5,5];
-      const rows = [...conjState.pronouns].sort().map(i => {
+      const selected = [...conjState.pronouns].sort();
+      const hasVoce = selected.includes(2);
+      const hasEle = selected.includes(3);
+      const hasVoces = selected.includes(6);
+      const hasEles = selected.includes(7);
+      const mergeVoce = hasVoce && hasEle;
+      const mergeVoces = hasVoces && hasEles;
+      const rows = selected.map(i => {
+        if (mergeVoce && i === 3) return ""; // skip, merged with você
+        if (mergeVoces && i === 7) return ""; // skip, merged with vocês
         const fi = map[i];
         const isIrr = Array.isArray(c.irregular) ? c.irregular[fi] : c.irregular;
-        return `<tr><td class="pron">${esc(allPron[i])}</td><td class="${isIrr ? "irr" : ""}">${esc(c.forms[fi])}</td></tr>`;
-      }).join("");
+        let label = allPron[i];
+        if (mergeVoce && i === 2) label = "você/ele/ela";
+        if (mergeVoces && i === 6) label = "vocês/eles/elas";
+        return `<tr><td class="pron">${esc(label)}</td><td class="${isIrr ? "irr" : ""}">${esc(c.forms[fi])}</td></tr>`;
+      }).filter(Boolean).join("");
       return `<div class="conj-card"><h3>${esc(t.name)}</h3><table class="conj-table">${rows}</table></div>`;
     }).filter(Boolean).join("") : "";
 
