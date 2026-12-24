@@ -515,7 +515,9 @@ dd { margin: 0; color: var(--musgo); }
       })
       .join("");
     const section = screen.section || "all";
+    const showPhrases = section === "phrases" || section === "all";
     const filtered = verbs.filter((lesson) => {
+      if (section === "phrases") return false;
       if (section === "all") return true;
       if (section === "Presente") return lesson.group === "Presente";
       if (section === "Futuro") return lesson.group === "Futuro";
@@ -560,6 +562,7 @@ dd { margin: 0; color: var(--musgo); }
         <button type="button" class="nav-sub ${section === "Composto" ? "active" : ""}" data-act="nav" data-section="Composto">Composto</button>
         <button type="button" class="nav-sub2 ${section === "sub:Particípio" ? "active" : ""}" data-act="nav" data-section="sub:Particípio">Particípio</button>
         <button type="button" class="nav-sub2 ${section === "sub:Faz/há quanto tempo?" ? "active" : ""}" data-act="nav" data-section="sub:Faz/há quanto tempo?">Faz/há quanto tempo?</button>
+        <button type="button" class="nav-item ${section === "phrases" ? "active" : ""}" data-act="nav" data-section="phrases" style="margin-top:1.2rem">Everyday phrases</button>
       </nav>`;
 
     return `<div class="layout">
@@ -571,10 +574,10 @@ dd { margin: 0; color: var(--musgo); }
         ${img("notebook", "hero")}
         <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="kicker">${next ? "Continue" : "Run it again"}</span><span class="continue-title">${gloss(next ? next.title : verbs[0].title)} <span aria-hidden="true">→</span></span></button>
         <div class="stats"><div class="stat"><p>XP</p><strong>${progress.xp}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
-        <h2>${section === "all" ? "Verb lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
-        ${contentGroups || `<p class="hint">No lessons in this section yet.</p>`}
-        <h2>Everyday phrases</h2>
-        <ol class="list">${rows(phrases)}</ol>
+        ${section !== "phrases" ? `<h2>${section === "all" ? "Verb lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
+        ${contentGroups || `<p class="hint">No lessons in this section yet.</p>`}` : ""}
+        ${showPhrases ? `<h2>Everyday phrases</h2>
+        <ol class="list">${rows(phrases)}</ol>` : ""}
         <button type="button" class="secondary" data-act="notes">Grammar notebook</button>
         <button type="button" class="secondary" data-act="review" ${weak.length === 0 ? "disabled" : ""}>${weak.length === 0 ? "No mistakes waiting" : `Review mistakes (${weak.length})`}</button>
         ${progress.xp > 0 || progress.lastDay ? `<div class="reset">${confirmReset ? `<button type="button" class="secondary" data-act="keep">Keep it</button><button type="button" class="secondary" data-act="wipe">Yes, clear it</button>` : `<button type="button" class="link" data-act="ask-reset">Clear saved progress</button>`}</div>` : ""}
