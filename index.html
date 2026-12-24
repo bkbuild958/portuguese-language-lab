@@ -538,6 +538,29 @@ dd { margin: 0; color: var(--musgo); }
     { id: "imp-neg", name: "Imperativo negativo", group: "imperative" },
   ];
 
+  function regularForms(inf, tenseId) {
+    const stem = inf.slice(0, -2);
+    const ending = inf.slice(-2);
+    const isAr = ending === "ar";
+    const isEr = ending === "er";
+    const isIr = ending === "ir";
+    if (!isAr && !isEr && !isIr) return null;
+    const patterns = {
+      ar: { pres: ["o","as","a","amos","ais","am"], imp: ["ava","avas","ava","ávamos","áveis","avam"], perf: ["ei","aste","ou","amos","astes","aram"] },
+      er: { pres: ["o","es","e","emos","eis","em"], imp: ["ia","ias","ia","íamos","íeis","iam"], perf: ["i","este","eu","emos","estes","eram"] },
+      ir: { pres: ["o","es","e","imos","is","em"], imp: ["ia","ias","ia","íamos","íeis","iam"], perf: ["i","iste","iu","imos","istes","iram"] },
+    };
+    const p = patterns[ending];
+    if (p && p[tenseId]) return p[tenseId].map(e => stem + e);
+    if (tenseId === "fut") return [stem+ending+"ei", stem+ending+"ás", stem+ending+"á", stem+ending+"emos", stem+ending+"eis", stem+ending+"ão"];
+    if (tenseId === "cond") return [stem+ending+"ia", stem+ending+"ias", stem+ending+"ia", stem+ending+"íamos", stem+ending+"íeis", stem+ending+"iam"];
+    if (tenseId === "subj-pres") return [stem+"e", stem+"es", stem+"e", stem+"emos", stem+"eis", stem+"em"];
+    if (tenseId === "subj-imp") return [stem+(isAr?"asse":"esse"), stem+(isAr?"asses":"esses"), stem+(isAr?"asse":"esse"), stem+(isAr?"ássemos":"êssemos"), stem+(isAr?"ásseis":"êsseis"), stem+(isAr?"assem":"essem")];
+    if (tenseId === "subj-fut") return [stem+(isAr?"ar":"er"), stem+(isAr?"ares":"eres"), stem+(isAr?"ar":"er"), stem+(isAr?"armos":"ermos"), stem+(isAr?"ardes":"erdes"), stem+(isAr?"arem":"erem")];
+    if (tenseId === "inf-pessoal") return [inf, inf+"es", inf, inf+"mos", inf+"des", inf+"em"];
+    return null;
+  }
+
   function conjugate(inf, tenseId, useTu) {
     const stem = inf.slice(0, -2);
     const ending = inf.slice(-2);
@@ -747,10 +770,13 @@ dd { margin: 0; color: var(--musgo); }
     };
         if (irr[inf] && irr[inf][tenseId]) {
       let forms = irr[inf][tenseId].slice();
-      if (!useTu) forms[1] = forms[2]; // você uses 3rd person
-      // Futuro do subjuntivo is regularly formed from the pretérito stem — don't mark it irregular
-      const isIrr = tenseId !== "subj-fut";
-      return { forms, irregular: isIrr };
+      if (!useTu) forms[1] = forms[2];
+      // Compute regular forms for comparison so only truly irregular slots are marked
+      const regular = regularForms(inf, tenseId);
+      const irrFlags = forms.map((f, i) => regular ? f !== regular[i] : true);
+      // Futuro do subjuntivo follows the pretérito stem rule — never mark it irregular
+      if (tenseId === "subj-fut") irrFlags.fill(false);
+      return { forms, irregular: irrFlags };
     }
 
     // Regular patterns
@@ -813,7 +839,11 @@ dd { margin: 0; color: var(--musgo); }
       if (!c) return "";
       if (conjState.mode === "irregular" && !c.irregular) return "";
       const map = [0,1,2,2,3,4,5,5];
-      const rows = [...conjState.pronouns].sort().map(i => `<tr><td class="pron">${esc(allPron[i])}</td><td class="${c.irregular ? "irr" : ""}">${esc(c.forms[map[i]])}</td></tr>`).join("");
+      const rows = [...conjState.pronouns].sort().map(i => {
+        const fi = map[i];
+        const isIrr = Array.isArray(c.irregular) ? c.irregular[fi] : c.irregular;
+        return `<tr><td class="pron">${esc(allPron[i])}</td><td class="${isIrr ? "irr" : ""}">${esc(c.forms[fi])}</td></tr>`;
+      }).join("");
       return `<div class="conj-card"><h3>${esc(t.name)}</h3><table class="conj-table">${rows}</table></div>`;
     }).filter(Boolean).join("") : "";
 
