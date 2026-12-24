@@ -638,9 +638,9 @@ dd { margin: 0; color: var(--musgo); }
     return `<div class="conjugator">
       <h2>Verb Conjugator</h2>
       <p class="hint">Type any infinitive (falar, ser, pôr…) and press Enter or Conjugate.</p>
-      <form class="conj-form" data-act="conj-submit">
+      <form class="conj-form" id="conj-form">
         <input id="conj-verb" lang="pt-BR" placeholder="infinitivo" value="${esc(conjState.verb)}" autocomplete="off">
-        <button type="submit" class="primary">Conjugate</button>
+        <button type="submit" class="primary" data-act="conj-submit">Conjugate</button>
       </form>
       <div class="conj-controls">
         <div class="conj-pron">
@@ -1003,6 +1003,16 @@ dd { margin: 0; color: var(--musgo); }
       render();
     }, 200);
   }
+
+  document.addEventListener("submit", (event) => {
+    if (event.target && event.target.id === "conj-form") {
+      event.preventDefault();
+      const input = document.getElementById("conj-verb");
+      conjState.verb = (input ? input.value : "").trim().toLowerCase();
+      conjState.result = true;
+      render();
+    }
+  });
 
   document.addEventListener("click", (event) => {
     const el = event.target.closest("[data-act]");
