@@ -567,7 +567,6 @@ dd { margin: 0; color: var(--musgo); }
     const isAr = ending === "ar";
     const isEr = ending === "er";
     const isIr = ending === "ir";
-    if (!isAr && !isEr && !isIr) return null;
 
     // Common irregulars (simplified but useful)
     const irr = {
@@ -779,6 +778,7 @@ dd { margin: 0; color: var(--musgo); }
       return { forms, irregular: irrFlags };
     }
 
+    if (!isAr && !isEr && !isIr) return null;
     // Regular patterns
     const patterns = {
       ar: {
