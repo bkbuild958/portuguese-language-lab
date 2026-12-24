@@ -548,30 +548,31 @@ dd { margin: 0; color: var(--musgo); }
     const isEr = ending === "er";
     const isIr = ending === "ir";
 
-    // General stem-change and orthographic rules for any verb
+    // General stem-change rules for any -ir verb
     if ((tenseId === "pres" || tenseId === "subj-pres") && isIr) {
       let s = stem;
       let changed = false;
-      // pedir/medir type: d→ç
+      // pedir/medir and compounds: d→ç
       if (/dir$/.test(inf) && !/guir$/.test(inf)) {
         s = stem.replace(/d$/, "ç");
         changed = true;
       }
-      // e→i in -ir (not pedir-type), including -guir
-      else if ((/e[^aeiou]*ir$/.test(inf) || /guir$/.test(inf)) && !/dir$/.test(inf)) {
-        if (/guir$/.test(inf)) {
-          s = stem.replace(/egu$/, "ig").replace(/e([^e]*)$/, "i$1");
-        } else {
-          s = stem.replace(/e([^e]*)$/, "i$1");
-        }
+      // -guir: e→i and gu→g (seguir, conseguir, perseguir…)
+      else if (/guir$/.test(inf)) {
+        s = stem.replace(/egu$/, "ig");
         changed = true;
       }
-      // o→u in -ir
-      else if (/o[^aeiou]*ir$/.test(inf)) {
+      // any other -ir with e in the stem: e→i
+      else if (/e/.test(stem)) {
+        s = stem.replace(/e([^e]*)$/, "i$1");
+        changed = true;
+      }
+      // any -ir with o in the stem: o→u
+      else if (/o/.test(stem)) {
         s = stem.replace(/o([^o]*)$/, "u$1");
         changed = true;
       }
-      if (changed) {
+      if (changed && s !== stem) {
         let forms = tenseId === "pres"
           ? [s+"o", stem+"es", stem+"e", stem+"imos", stem+"is", stem+"em"]
           : [s+"a", s+"as", s+"a", s+"amos", s+"ais", s+"am"];
