@@ -557,10 +557,13 @@ dd { margin: 0; color: var(--musgo); }
         s = stem.replace(/d$/, "ç");
         changed = true;
       }
-      // e→i in -ir (not pedir-type)
-      else if (/e[^aeiou]*ir$/.test(inf) && !/dir$/.test(inf)) {
-        s = stem.replace(/e([^e]*)$/, "i$1");
-        if (/guir$/.test(inf)) s = s.replace(/gu$/, "g");
+      // e→i in -ir (not pedir-type), including -guir
+      else if ((/e[^aeiou]*ir$/.test(inf) || /guir$/.test(inf)) && !/dir$/.test(inf)) {
+        if (/guir$/.test(inf)) {
+          s = stem.replace(/egu$/, "ig").replace(/e([^e]*)$/, "i$1");
+        } else {
+          s = stem.replace(/e([^e]*)$/, "i$1");
+        }
         changed = true;
       }
       // o→u in -ir
