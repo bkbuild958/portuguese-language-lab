@@ -592,7 +592,7 @@ dd { margin: 0; color: var(--musgo); }
     return { forms, irregular: false };
   }
 
-  let conjState = { verb: "", pronouns: new Set([0,2,3,5]), mode: "all", selected: new Set(), result: null };
+  let conjState = { verb: "", pronouns: new Set([0,2,4,6]), mode: "all", selected: new Set(), result: null };
 
   function conjugatorView() {
     const pronouns = conjState.useTu ? PRONOUNS_PT : PRONOUNS_BR;
@@ -608,12 +608,13 @@ dd { margin: 0; color: var(--musgo); }
       return false;
     });
 
-    const allPron = ["eu","tu","você/ele/ela","nós","vós","vocês/eles/elas"];
+    const allPron = ["eu","tu","você","ele/ela","nós","vós","vocês","eles/elas"];
     const charts = conjState.result ? selectedTenses.map(t => {
       const c = conjugate(conjState.verb, t.id, conjState.pronouns.has(1));
       if (!c) return "";
       if (conjState.mode === "irregular" && !c.irregular) return "";
-      const rows = [...conjState.pronouns].sort().map(i => `<tr><td class="pron">${esc(allPron[i])}</td><td class="${c.irregular ? "irr" : ""}">${esc(c.forms[i])}</td></tr>`).join("");
+      const map = [0,1,2,2,3,4,5,5];
+      const rows = [...conjState.pronouns].sort().map(i => `<tr><td class="pron">${esc(allPron[i])}</td><td class="${c.irregular ? "irr" : ""}">${esc(c.forms[map[i]])}</td></tr>`).join("");
       return `<div class="conj-card"><h3>${esc(t.name)}</h3><table class="conj-table">${rows}</table></div>`;
     }).filter(Boolean).join("") : "";
 
@@ -628,7 +629,7 @@ dd { margin: 0; color: var(--musgo); }
         <div class="conj-pron">
           <p class="hint">Pronouns</p>
           <div class="pron-grid">
-            ${["eu","tu","você/ele/ela","nós","vós","vocês/eles/elas"].map((p,i) => `<button type="button" class="pron-btn ${conjState.pronouns.has(i)?"on":""}" data-act="toggle-pron" data-i="${i}">${esc(p)}</button>`).join("")}
+            ${["eu","tu","você","ele/ela","nós","vós","vocês","eles/elas"].map((p,i) => `<button type="button" class="pron-btn ${conjState.pronouns.has(i)?"on":""}" data-act="toggle-pron" data-i="${i}">${esc(p)}</button>`).join("")}
           </div>
           <div class="pron-presets">
             <button type="button" class="secondary" data-act="preset-pron" data-preset="br">Brazilian</button>
@@ -995,7 +996,7 @@ dd { margin: 0; color: var(--musgo); }
       else conjState.pronouns.add(i);
       render();
     } else if (act === "preset-pron") {
-      conjState.pronouns = el.dataset.preset === "br" ? new Set([0,2,3,5]) : new Set([0,1,2,3,4,5]);
+      conjState.pronouns = el.dataset.preset === "br" ? new Set([0,2,4,6]) : new Set([0,1,3,4,5,7]);
       render();
     } else if (act === "mode") {
       conjState.mode = el.dataset.mode;
