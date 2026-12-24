@@ -767,13 +767,22 @@ dd { margin: 0; color: var(--musgo); }
         "imp-neg": ["—","não tragas","não traga","não tragamos","não tragais","não tragam"]
       }
     };
-        if (irr[inf] && irr[inf][tenseId]) {
-      let forms = irr[inf][tenseId].slice();
+        // Handle compounds of pôr (compor, dispor, propor, repor, supor…)
+    let base = inf;
+    let prefix = "";
+    if (inf.endsWith("pôr") && inf !== "pôr") {
+      base = "pôr";
+      prefix = inf.slice(0, -3);
+    } else if (inf.endsWith("por") && inf !== "por" && !inf.endsWith("pôr")) {
+      base = "pôr";
+      prefix = inf.slice(0, -3);
+    }
+    const key = (base === "pôr" && inf !== "pôr") ? "pôr" : inf;
+    if (irr[key] && irr[key][tenseId]) {
+      let forms = irr[key][tenseId].slice().map(f => prefix + f);
       if (!useTu) forms[1] = forms[2];
-      // Compute regular forms for comparison so only truly irregular slots are marked
       const regular = regularForms(inf, tenseId);
       const irrFlags = forms.map((f, i) => regular ? f !== regular[i] : true);
-      // Futuro do subjuntivo follows the pretérito stem rule — never mark it irregular
       if (tenseId === "subj-fut") irrFlags.fill(false);
       return { forms, irregular: irrFlags };
     }
