@@ -1529,7 +1529,7 @@ dd { margin: 0; color: var(--musgo); }
         return '<div class="' + cardCls + '"><div class="rq-num">Question ' + (idx + 1) + ' · Multiple Choice</div><p class="rq-prompt">' + esc(q.prompt) + '</p><div class="rq-opts">' + optsHtml + '</div>' + fb + '</div>';
       } else {
         const fb = isGraded ? '<div class="rq-feedback ' + (isCorrect ? "ok" : "bad") + '"><strong>' + (isCorrect ? "Correto!" : "Resposta esperada: " + esc(q.displayAnswer) + ".") + '</strong> ' + esc(q.explanation) + '</div>' : "";
-        return '<div class="' + cardCls + '"><div class="rq-num">Question ' + (idx + 1) + ' · Short Answer</div><p class="rq-prompt">' + esc(q.prompt) + '</p><input type="text" class="rq-input" data-rq-short="1" data-story="' + esc(story.id) + '" data-qi="' + idx + '" value="' + esc(val || "") + '" placeholder="1–2 words in Portuguese…" autocomplete="off"' + (isGraded ? " disabled" : "") + '><p class="rq-hint">Hint: ' + esc(q.hint) + '</p>' + fb + '</div>';
+        return '<div class="' + cardCls + '"><div class="rq-num">Question ' + (idx + 1) + ' · Short Answer</div><p class="rq-prompt">' + esc(q.prompt) + '</p><input type="text" class="rq-input" data-rq-short="1" data-story="' + esc(story.id) + '" data-qi="' + idx + '" value="' + esc(val || "") + '" placeholder="" autocomplete="off"' + (isGraded ? " disabled" : "") + '><p class="rq-hint">Hint: ' + esc(q.hint) + '</p>' + fb + '</div>';
       }
     }).join("");
     const allAnswered = story.questions.every((q, idx) => {
