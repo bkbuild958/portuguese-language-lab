@@ -531,8 +531,7 @@ dd { margin: 0; color: var(--musgo); }
     { id: "mqperf", name: "Mais-que-perfeito", group: "past" },
     { id: "fut", name: "Futuro do presente", group: "future" },
     { id: "cond", name: "Conditional", group: "future" },
-        { id: "gerund", name: "Gerúndio", group: "other" },
-    { id: "subj-pres", name: "Presente do subjuntivo", group: "subjunctive" },
+        { id: "subj-pres", name: "Presente do subjuntivo", group: "subjunctive" },
     { id: "subj-imp", name: "Imperfeito do subjuntivo", group: "subjunctive" },
     { id: "subj-fut", name: "Futuro do subjuntivo", group: "subjunctive" },
     { id: "inf-pessoal", name: "Infinitivo pessoal", group: "infinitive" },
@@ -594,7 +593,6 @@ dd { margin: 0; color: var(--musgo); }
       // Fallbacks for other tenses (simplified regular)
       if (tenseId === "fut") return { forms: [stem+ending+"ei", stem+ending+"ás", stem+ending+"á", stem+ending+"emos", stem+ending+"eis", stem+ending+"ão"], irregular: false };
       if (tenseId === "cond" || tenseId === "conditional") return { forms: [stem+ending+"ia", stem+ending+"ias", stem+ending+"ia", stem+ending+"íamos", stem+ending+"íeis", stem+ending+"iam"], irregular: false };
-      if (tenseId === "gerund") return { forms: [stem+(isAr?"ando":isEr?"endo":"indo"), stem+(isAr?"ando":isEr?"endo":"indo"), stem+(isAr?"ando":isEr?"endo":"indo"), stem+(isAr?"ando":isEr?"endo":"indo"), stem+(isAr?"ando":isEr?"endo":"indo"), stem+(isAr?"ando":isEr?"endo":"indo")], irregular: false };
       if (tenseId === "mqperf") return { forms: [stem+(isAr?"ara":"era"), stem+(isAr?"aras":"eras"), stem+(isAr?"ara":"era"), stem+(isAr?"áramos":"êramos"), stem+(isAr?"áreis":"êreis"), stem+(isAr?"aram":"eram")], irregular: false };
       if (tenseId === "subj-pres") return { forms: [stem+"e", stem+"es", stem+"e", stem+"emos", stem+"eis", stem+"em"], irregular: false };
       if (tenseId === "subj-imp") return { forms: [stem+(isAr?"asse":"esse"), stem+(isAr?"asses":"esses"), stem+(isAr?"asse":"esse"), stem+(isAr?"ássemos":"êssemos"), stem+(isAr?"ásseis":"êsseis"), stem+(isAr?"assem":"essem")], irregular: false };
@@ -673,7 +671,6 @@ dd { margin: 0; color: var(--musgo); }
             <div class="tcol">${TENSES.filter(t=>t.group==="present").map(t=>`<button type="button" class="tbtn t-pres ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
             <div class="tcol">${TENSES.filter(t=>t.group==="past").map(t=>`<button type="button" class="tbtn t-past ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
             <div class="tcol">${TENSES.filter(t=>t.group==="future").map(t=>`<button type="button" class="tbtn t-fut ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
-            <div class="tcol">${TENSES.filter(t=>t.group==="other").map(t=>`<button type="button" class="tbtn t-other ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
             <div class="tcol">${TENSES.filter(t=>t.group==="subjunctive").map(t=>`<button type="button" class="tbtn t-subj ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
             <div class="tcol">${TENSES.filter(t=>t.group==="infinitive"||t.group==="imperative").map(t=>`<button type="button" class="tbtn t-other ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
           </div>
