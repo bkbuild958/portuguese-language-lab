@@ -756,6 +756,45 @@ dd { margin: 0; color: var(--musgo); }
         "imp-aff": ["—","dá","dê","demos","dai","deem"],
         "imp-neg": ["—","não dês","não dê","não demos","não deis","não deem"]
       },
+      haver: {
+        pres: ["hei","hás","há","havemos","haveis","hão"],
+        imp: ["havia","havias","havia","havíamos","havíeis","haviam"],
+        perf: ["houve","houveste","houve","houvemos","houvestes","houveram"],
+        fut: ["haverei","haverás","haverá","haveremos","havereis","haverão"],
+        cond: ["haveria","haverias","haveria","haveríamos","haveríeis","haveriam"],
+        "subj-pres": ["haja","hajas","haja","hajamos","hajais","hajam"],
+        "subj-imp": ["houvesse","houvesses","houvesse","houvéssemos","houvésseis","houvessem"],
+        "subj-fut": ["houver","houveres","houver","houvermos","houverdes","houverem"],
+        "inf-pessoal": ["haver","haveres","haver","havermos","haverdes","haverem"],
+        "imp-aff": ["—","há","haja","hajamos","havei","hajam"],
+        "imp-neg": ["—","não hajas","não haja","não hajamos","não hajais","não hajam"]
+      },
+      caber: {
+        pres: ["caibo","cabes","cabe","cabemos","cabeis","cabem"],
+        imp: ["cabia","cabias","cabia","cabíamos","cabíeis","cabiam"],
+        perf: ["coube","coubeste","coube","coubemos","coubestes","couberam"],
+        fut: ["caberei","caberás","caberá","caberemos","cabereis","caberão"],
+        cond: ["caberia","caberias","caberia","caberíamos","caberíeis","caberiam"],
+        "subj-pres": ["caiba","caibas","caiba","caibamos","caibais","caibam"],
+        "subj-imp": ["coubesse","coubesses","coubesse","coubéssemos","coubésseis","coubessem"],
+        "subj-fut": ["couber","couberes","couber","coubermos","couberdes","couberem"],
+        "inf-pessoal": ["caber","caberes","caber","cabermos","caberdes","caberem"],
+        "imp-aff": ["—","cabe","caiba","caibamos","cabei","caibam"],
+        "imp-neg": ["—","não caibas","não caiba","não caibamos","não caibais","não caibam"]
+      },
+      sair: {
+        pres: ["saio","sais","sai","saímos","saís","saem"],
+        imp: ["saía","saías","saía","saíamos","saíeis","saíam"],
+        perf: ["saí","saíste","saiu","saímos","saístes","saíram"],
+        fut: ["sairei","sairás","sairá","sairemos","saireis","sairão"],
+        cond: ["sairia","sairias","sairia","sairíamos","sairíeis","sairiam"],
+        "subj-pres": ["saia","saias","saia","saiamos","saiais","saiam"],
+        "subj-imp": ["saísse","saísses","saísse","saíssemos","saísseis","saíssem"],
+        "subj-fut": ["sair","saíres","sair","sairmos","sairdes","sairem"],
+        "inf-pessoal": ["sair","saíres","sair","sairmos","sairdes","sairem"],
+        "imp-aff": ["—","sai","saia","saiamos","saí","saiam"],
+        "imp-neg": ["—","não saias","não saia","não saiamos","não saiais","não saiam"]
+      },
       trazer: {
         pres: ["trago","trazes","traz","trazemos","trazeis","trazem"],
         imp: ["trazia","trazias","trazia","trazíamos","trazíeis","traziam"],
@@ -771,17 +810,14 @@ dd { margin: 0; color: var(--musgo); }
         "imp-neg": ["—","não tragas","não traga","não tragamos","não tragais","não tragam"]
       }
     };
-        // Handle compounds of pôr (compor, dispor, propor, repor, supor…)
+        // Handle compounds of irregulars (pôr, ter, vir…)
     let base = inf;
     let prefix = "";
-    if (inf.endsWith("pôr") && inf !== "pôr") {
-      base = "pôr";
-      prefix = inf.slice(0, -3);
-    } else if (inf.endsWith("por") && inf !== "por" && !inf.endsWith("pôr")) {
-      base = "pôr";
-      prefix = inf.slice(0, -3);
-    }
-    const key = (base === "pôr" && inf !== "pôr") ? "pôr" : inf;
+    if (inf.endsWith("pôr") && inf !== "pôr") { base = "pôr"; prefix = inf.slice(0, -3); }
+    else if (inf.endsWith("por") && inf !== "por") { base = "pôr"; prefix = inf.slice(0, -3); }
+    else if (inf.endsWith("ter") && inf !== "ter" && inf.length > 3) { base = "ter"; prefix = inf.slice(0, -3); }
+    else if (inf.endsWith("vir") && inf !== "vir" && inf.length > 3) { base = "vir"; prefix = inf.slice(0, -3); }
+    const key = base;
     if (irr[key] && irr[key][tenseId]) {
       let forms = irr[key][tenseId].slice().map(f => prefix + f);
       if (!useTu) forms[1] = forms[2];
