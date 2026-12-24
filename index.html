@@ -45,6 +45,23 @@ em { font-style: italic; }
 .nav-sub { padding-left: 1.1rem; font-size: 0.95rem; color: #0f2c5c; font-weight: 600; }
 .nav-sub2 { padding-left: 1.8rem; font-size: 0.9rem; color: #17241c; font-weight: 500; }
 .nav-item.active, .nav-sub.active, .nav-sub2.active { background: var(--folha-soft); }
+
+.conjugator { max-width: 42rem; }
+.conj-form { display: flex; gap: 0.5rem; margin: 0.8rem 0; }
+.conj-form input { flex: 1; }
+.conj-controls { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1.2rem; margin: 1rem 0; }
+.conj-pron label, .conj-modes .mode { display: block; margin: 0.3rem 0; }
+.conj-modes .mode { min-height: 2.4rem; border-radius: 0.6rem; border: 1px solid var(--fio); background: var(--marfim); text-align: left; padding: 0 0.7rem; }
+.conj-modes .mode.on { background: var(--folha); color: var(--areia); border-color: var(--folha); }
+.custom-tenses { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0.6rem 0; }
+.conj-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.conj-card { background: var(--marfim); border: 1px solid var(--fio); border-radius: 1rem; padding: 0.8rem; }
+.conj-card h3 { margin: 0 0 0.5rem; font-size: 1.1rem; color: var(--folha); }
+.conj-table { width: 100%; border-collapse: collapse; }
+.conj-table td { padding: 0.25rem 0.4rem; }
+.conj-table .pron { color: var(--musgo); width: 5.5rem; }
+.conj-table .irr { color: var(--barro); font-weight: 600; }
+@media (max-width: 640px) { .conj-controls, .conj-charts { grid-template-columns: 1fr; } }
 .nav-item:hover, .nav-sub:hover, .nav-sub2:hover { background: var(--marfim); }
 @media (max-width: 720px) {
   .layout { flex-direction: column; }
@@ -479,6 +496,141 @@ dd { margin: 0; color: var(--musgo); }
     return home();
   }
 
+
+  // --- Verb Conjugator ---
+  const PRONOUNS_BR = ["eu", "você", "ele/ela", "nós", "vocês", "eles/elas"];
+  const PRONOUNS_PT = ["eu", "tu", "ele/ela", "nós", "vós", "eles/elas"];
+  const TENSES = [
+    { id: "pres", name: "Presente", group: "present" },
+    { id: "imp", name: "Imperfeito", group: "past" },
+    { id: "perf", name: "Pretérito perfeito", group: "past" },
+    { id: "mqperf", name: "Mais-que-perfeito", group: "past" },
+    { id: "fut", name: "Futuro do presente", group: "future" },
+    { id: "cond", name: "Futuro do pretérito", group: "future" },
+    { id: "subj-pres", name: "Presente do subjuntivo", group: "subjunctive" },
+    { id: "subj-imp", name: "Imperfeito do subjuntivo", group: "subjunctive" },
+    { id: "subj-fut", name: "Futuro do subjuntivo", group: "subjunctive" },
+  ];
+
+  function conjugate(inf, tenseId, useTu) {
+    const stem = inf.slice(0, -2);
+    const ending = inf.slice(-2);
+    const isAr = ending === "ar";
+    const isEr = ending === "er";
+    const isIr = ending === "ir";
+    if (!isAr && !isEr && !isIr) return null;
+
+    // Common irregulars (simplified but useful)
+    const irr = {
+      ser: { pres: ["sou","és","é","somos","sois","são"], imp: ["era","eras","era","éramos","éreis","eram"], perf: ["fui","foste","foi","fomos","fostes","foram"] },
+      estar: { pres: ["estou","estás","está","estamos","estais","estão"], imp: ["estava","estavas","estava","estávamos","estáveis","estavam"], perf: ["estive","estiveste","esteve","estivemos","estivestes","estiveram"] },
+      ter: { pres: ["tenho","tens","tem","temos","tendes","têm"], imp: ["tinha","tinhas","tinha","tínhamos","tínheis","tinham"], perf: ["tive","tiveste","teve","tivemos","tivestes","tiveram"] },
+      ir: { pres: ["vou","vais","vai","vamos","ides","vão"], imp: ["ia","ias","ia","íamos","íeis","iam"], perf: ["fui","foste","foi","fomos","fostes","foram"] },
+      fazer: { pres: ["faço","fazes","faz","fazemos","fazeis","fazem"], imp: ["fazia","fazias","fazia","fazíamos","fazíeis","faziam"], perf: ["fiz","fizeste","fez","fizemos","fizestes","fizeram"] },
+      dizer: { pres: ["digo","dizes","diz","dizemos","dizeis","dizem"], imp: ["dizia","dizias","dizia","dizíamos","dizíeis","diziam"], perf: ["disse","disseste","disse","dissemos","dissestes","disseram"] },
+      poder: { pres: ["posso","podes","pode","podemos","podeis","podem"], imp: ["podia","podias","podia","podíamos","podíeis","podiam"], perf: ["pude","pudeste","pôde","pudemos","pudestes","puderam"] },
+      querer: { pres: ["quero","queres","quer","queremos","quereis","querem"], imp: ["queria","querias","queria","queríamos","queríeis","queriam"], perf: ["quis","quiseste","quis","quisemos","quisestes","quiseram"] },
+      saber: { pres: ["sei","sabes","sabe","sabemos","sabeis","sabem"], imp: ["sabia","sabias","sabia","sabíamos","sabíeis","sabiam"], perf: ["soube","soubeste","soube","soubemos","soubestes","souberam"] },
+      ver: { pres: ["vejo","vês","vê","vemos","vedes","veem"], imp: ["via","vias","via","víamos","víeis","viam"], perf: ["vi","viste","viu","vimos","vistes","viram"] },
+      vir: { pres: ["venho","vens","vem","vimos","vindes","vêm"], imp: ["vinha","vinhas","vinha","vínhamos","vínheis","vinham"], perf: ["vim","vieste","veio","viemos","viestes","vieram"] },
+      pôr: { pres: ["ponho","pões","põe","pomos","pondes","põem"], imp: ["punha","punhas","punha","púnhamos","púnheis","punham"], perf: ["pus","puseste","pôs","pusemos","pusestes","puseram"] },
+      dar: { pres: ["dou","dás","dá","damos","dais","dão"], imp: ["dava","davas","dava","dávamos","dáveis","davam"], perf: ["dei","deste","deu","demos","destes","deram"] },
+      trazer: { pres: ["trago","trazes","traz","trazemos","trazeis","trazem"], imp: ["trazia","trazias","trazia","trazíamos","trazíeis","traziam"], perf: ["trouxe","trouxeste","trouxe","trouxemos","trouxestes","trouxeram"] },
+    };
+    if (irr[inf] && irr[inf][tenseId]) {
+      let forms = irr[inf][tenseId].slice();
+      if (!useTu) forms[1] = forms[2]; // você uses 3rd person
+      return { forms, irregular: true };
+    }
+
+    // Regular patterns
+    const patterns = {
+      ar: {
+        pres: ["o","as","a","amos","ais","am"],
+        imp: ["ava","avas","ava","ávamos","áveis","avam"],
+        perf: ["ei","aste","ou","amos","astes","aram"],
+      },
+      er: {
+        pres: ["o","es","e","emos","eis","em"],
+        imp: ["ia","ias","ia","íamos","íeis","iam"],
+        perf: ["i","este","eu","emos","estes","eram"],
+      },
+      ir: {
+        pres: ["o","es","e","imos","is","em"],
+        imp: ["ia","ias","ia","íamos","íeis","iam"],
+        perf: ["i","iste","iu","imos","istes","iram"],
+      },
+    };
+    const p = patterns[ending];
+    if (!p || !p[tenseId]) {
+      // Fallbacks for other tenses (simplified regular)
+      if (tenseId === "fut") return { forms: [stem+ending+"ei", stem+ending+"ás", stem+ending+"á", stem+ending+"emos", stem+ending+"eis", stem+ending+"ão"], irregular: false };
+      if (tenseId === "cond") return { forms: [stem+ending+"ia", stem+ending+"ias", stem+ending+"ia", stem+ending+"íamos", stem+ending+"íeis", stem+ending+"iam"], irregular: false };
+      if (tenseId === "mqperf") return { forms: [stem+(isAr?"ara":"era"), stem+(isAr?"aras":"eras"), stem+(isAr?"ara":"era"), stem+(isAr?"áramos":"êramos"), stem+(isAr?"áreis":"êreis"), stem+(isAr?"aram":"eram")], irregular: false };
+      if (tenseId === "subj-pres") return { forms: [stem+"e", stem+"es", stem+"e", stem+"emos", stem+"eis", stem+"em"], irregular: false };
+      if (tenseId === "subj-imp") return { forms: [stem+(isAr?"asse":"esse"), stem+(isAr?"asses":"esses"), stem+(isAr?"asse":"esse"), stem+(isAr?"ássemos":"êssemos"), stem+(isAr?"ásseis":"êsseis"), stem+(isAr?"assem":"essem")], irregular: false };
+      if (tenseId === "subj-fut") return { forms: [stem+(isAr?"ar":"er"), stem+(isAr?"ares":"eres"), stem+(isAr?"ar":"er"), stem+(isAr?"armos":"ermos"), stem+(isAr?"ardes":"erdes"), stem+(isAr?"arem":"erem")], irregular: false };
+      return null;
+    }
+    let forms = p[tenseId].map(e => stem + e);
+    if (!useTu) forms[1] = forms[2];
+    return { forms, irregular: false };
+  }
+
+  let conjState = { verb: "", useTu: false, mode: "all", selected: new Set(), result: null };
+
+  function conjugatorView() {
+    const pronouns = conjState.useTu ? PRONOUNS_PT : PRONOUNS_BR;
+    const selectedTenses = TENSES.filter(t => {
+      if (conjState.mode === "all") return true;
+      if (conjState.mode === "present") return t.group === "present";
+      if (conjState.mode === "past") return t.group === "past";
+      if (conjState.mode === "future") return t.group === "future";
+      if (conjState.mode === "indicative") return ["pres","imp","perf","mqperf","fut","cond"].includes(t.id);
+      if (conjState.mode === "subjunctive") return t.group === "subjunctive";
+      if (conjState.mode === "irregular") return true; // filtered later
+      if (conjState.mode === "custom") return conjState.selected.has(t.id);
+      return false;
+    });
+
+    const charts = conjState.result ? selectedTenses.map(t => {
+      const c = conjugate(conjState.verb, t.id, conjState.useTu);
+      if (!c) return "";
+      if (conjState.mode === "irregular" && !c.irregular) return "";
+      const rows = pronouns.map((p, i) => `<tr><td class="pron">${esc(p)}</td><td class="${c.irregular ? "irr" : ""}">${esc(c.forms[i])}</td></tr>`).join("");
+      return `<div class="conj-card"><h3>${esc(t.name)}</h3><table class="conj-table">${rows}</table></div>`;
+    }).filter(Boolean).join("") : "";
+
+    return `<div class="conjugator">
+      <h2>Verb Conjugator</h2>
+      <p class="hint">Type any infinitive (falar, ser, pôr…) and press Enter or Conjugate.</p>
+      <form class="conj-form" data-act="conj-submit">
+        <input id="conj-verb" lang="pt-BR" placeholder="infinitivo" value="${esc(conjState.verb)}" autocomplete="off">
+        <button type="submit" class="primary">Conjugate</button>
+      </form>
+      <div class="conj-controls">
+        <div class="conj-pron">
+          <p class="hint">Pronouns</p>
+          <label><input type="radio" name="pron" value="br" ${!conjState.useTu ? "checked" : ""} data-act="pron"> Brazilian (você)</label>
+          <label><input type="radio" name="pron" value="pt" ${conjState.useTu ? "checked" : ""} data-act="pron"> Portugal (tu)</label>
+        </div>
+        <div class="conj-modes">
+          <p class="hint">Tenses</p>
+          <button type="button" class="mode ${conjState.mode==="all"?"on":""}" data-act="mode" data-mode="all">All conjugations</button>
+          <button type="button" class="mode ${conjState.mode==="present"?"on":""}" data-act="mode" data-mode="present">All present</button>
+          <button type="button" class="mode ${conjState.mode==="past"?"on":""}" data-act="mode" data-mode="past">All past</button>
+          <button type="button" class="mode ${conjState.mode==="future"?"on":""}" data-act="mode" data-mode="future">All future</button>
+          <button type="button" class="mode ${conjState.mode==="indicative"?"on":""}" data-act="mode" data-mode="indicative">All indicative</button>
+          <button type="button" class="mode ${conjState.mode==="subjunctive"?"on":""}" data-act="mode" data-mode="subjunctive">All subjunctive</button>
+          <button type="button" class="mode ${conjState.mode==="irregular"?"on":""}" data-act="mode" data-mode="irregular">All irregular</button>
+          <button type="button" class="mode ${conjState.mode==="custom"?"on":""}" data-act="mode" data-mode="custom">Select my own</button>
+        </div>
+      </div>
+      ${conjState.mode === "custom" ? `<div class="custom-tenses">${TENSES.map(t => `<label><input type="checkbox" data-act="toggle-tense" data-tense="${t.id}" ${conjState.selected.has(t.id)?"checked":""}> ${esc(t.name)}</label>`).join("")}</div>` : ""}
+      <div class="conj-charts">${charts || (conjState.verb ? `<p class="hint">No forms for this selection.</p>` : "")}</div>
+    </div>`;
+  }
+
   function home() {
     const verbs = lessons.filter((lesson) => lesson.track === "verbs");
     const phrases = lessons.filter((lesson) => lesson.track !== "verbs");
@@ -517,7 +669,7 @@ dd { margin: 0; color: var(--musgo); }
     const section = screen.section || "all";
     const showPhrases = section === "phrases";
     const filtered = verbs.filter((lesson) => {
-      if (section === "phrases") return false;
+      if (section === "phrases" || section === "conjugator") return false;
       if (section === "all") return true;
       if (section === "Presente") return lesson.group === "Presente";
       if (section === "Futuro") return lesson.group === "Futuro";
@@ -562,6 +714,7 @@ dd { margin: 0; color: var(--musgo); }
         <button type="button" class="nav-sub ${section === "Composto" ? "active" : ""}" data-act="nav" data-section="Composto">Composto</button>
         <button type="button" class="nav-sub2 ${section === "sub:Particípio" ? "active" : ""}" data-act="nav" data-section="sub:Particípio">Particípio</button>
         <button type="button" class="nav-sub2 ${section === "sub:Faz/há quanto tempo?" ? "active" : ""}" data-act="nav" data-section="sub:Faz/há quanto tempo?">Faz/há quanto tempo?</button>
+        <button type="button" class="nav-sub2 ${section === "conjugator" ? "active" : ""}" data-act="nav" data-section="conjugator">Verb Conjugator</button>
         <button type="button" class="nav-item ${section === "phrases" ? "active" : ""}" data-act="nav" data-section="phrases" style="margin-top:1.2rem">Everyday phrases</button>
       </nav>`;
 
@@ -574,7 +727,7 @@ dd { margin: 0; color: var(--musgo); }
         <img class="hero" src="botafogo-hero.jpg" alt="Botafogo Bay with the calçada portuguesa sidewalk and Sugarloaf Mountain">
         <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="label">Pick up where you left off:</span> <span class="where">${gloss(next ? next.title : verbs[0].title)}</span></button>
         <div class="stats"><div class="stat"><p>XP</p><strong>${progress.xp}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
-        ${section !== "phrases" ? `<h2>${section === "all" ? "Verb lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
+        ${section === "conjugator" ? conjugatorView() : section !== "phrases" ? `<h2>${section === "all" ? "Verb lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
         ${contentGroups || `<p class="hint">No lessons in this section yet.</p>`}` : ""}
         ${showPhrases ? `<h2>Everyday phrases</h2>
         <ol class="list">${rows(phrases)}</ol>` : ""}
@@ -808,6 +961,24 @@ dd { margin: 0; color: var(--musgo); }
     const act = el.dataset.act;
     if (act === "nav") {
       screen.section = el.dataset.section;
+      render();
+    } else if (act === "conj-submit") {
+      event.preventDefault();
+      const input = document.getElementById("conj-verb");
+      conjState.verb = (input ? input.value : "").trim().toLowerCase();
+      conjState.result = true;
+      render();
+    } else if (act === "pron") {
+      conjState.useTu = el.value === "pt";
+      render();
+    } else if (act === "mode") {
+      conjState.mode = el.dataset.mode;
+      if (conjState.mode === "custom" && conjState.selected.size === 0) conjState.selected.add("pres");
+      render();
+    } else if (act === "toggle-tense") {
+      const id = el.dataset.tense;
+      if (conjState.selected.has(id)) conjState.selected.delete(id);
+      else conjState.selected.add(id);
       render();
     } else if (act === "home") {
       screen = { name: "home", section: screen.section || "all" };
