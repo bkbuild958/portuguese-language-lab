@@ -847,10 +847,11 @@ dd { margin: 0; color: var(--musgo); }
       const mergeVoce = hasVoce && hasEle;
       const mergeVoces = hasVoces && hasEles;
       const rows = selected.map(i => {
-        if (mergeVoce && i === 3) return ""; // skip, merged with você
-        if (mergeVoces && i === 7) return ""; // skip, merged with vocês
+        if (mergeVoce && i === 3) return "";
+        if (mergeVoces && i === 7) return "";
         const fi = map[i];
         const isIrr = Array.isArray(c.irregular) ? c.irregular[fi] : c.irregular;
+        if (conjState.mode === "irregular" && !isIrr) return "";
         let label = allPron[i];
         if (mergeVoce && i === 2) label = "você/ele/ela";
         if (mergeVoces && i === 6) label = "vocês/eles/elas";
