@@ -857,6 +857,7 @@ dd { margin: 0; color: var(--musgo); }
         if (mergeVoces && i === 6) label = "vocês/eles/elas";
         return `<tr><td class="pron">${esc(label)}</td><td class="${isIrr ? "irr" : ""}">${esc(c.forms[fi])}</td></tr>`;
       }).filter(Boolean).join("");
+      if (!rows) return "";
       return `<div class="conj-card"><h3>${esc(t.name)}</h3><table class="conj-table">${rows}</table></div>`;
     }).filter(Boolean).join("") : "";
 
