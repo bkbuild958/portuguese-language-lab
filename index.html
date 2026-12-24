@@ -748,7 +748,9 @@ dd { margin: 0; color: var(--musgo); }
         if (irr[inf] && irr[inf][tenseId]) {
       let forms = irr[inf][tenseId].slice();
       if (!useTu) forms[1] = forms[2]; // você uses 3rd person
-      return { forms, irregular: true };
+      // Futuro do subjuntivo is regularly formed from the pretérito stem — don't mark it irregular
+      const isIrr = tenseId !== "subj-fut";
+      return { forms, irregular: isIrr };
     }
 
     // Regular patterns
