@@ -1234,7 +1234,9 @@ dd { margin: 0; color: var(--musgo); }
     if (event.target && event.target.id === "conj-form") {
       event.preventDefault();
       const input = document.getElementById("conj-verb");
-      conjState.verb = (input ? input.value : "").trim().toLowerCase();
+      let raw = (input ? input.value : "").trim().toLowerCase();
+      if (raw === "por") raw = "pôr";
+      conjState.verb = raw;
       conjState.result = true;
       render();
     }
@@ -1250,7 +1252,9 @@ dd { margin: 0; color: var(--musgo); }
     } else if (act === "conj-submit") {
       event.preventDefault();
       const input = document.getElementById("conj-verb");
-      conjState.verb = (input ? input.value : "").trim().toLowerCase();
+      let raw = (input ? input.value : "").trim().toLowerCase();
+      if (raw === "por") raw = "pôr";
+      conjState.verb = raw;
       conjState.result = true;
       render();
     } else if (act === "toggle-pron") {
