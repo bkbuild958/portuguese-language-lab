@@ -50,25 +50,31 @@ em { font-style: italic; }
 .conj-form { display: flex; gap: 0.5rem; margin: 0.8rem 0; }
 .conj-form input { flex: 1; }
 .conj-controls { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1.2rem; margin: 1rem 0; }
-.pron-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
-.pron-btn { min-height: 2.4rem; border-radius: 0.6rem; border: 1px solid var(--fio); background: var(--marfim); }
+.pron-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+.pron-btn { min-height: 1.9rem; font-size: 0.85rem; border-radius: 0.5rem; border: 1px solid var(--fio); background: var(--marfim); }
 .pron-btn.on { background: var(--folha); color: var(--areia); border-color: var(--folha); }
 .pron-presets { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
-.tense-groups { display: flex; flex-direction: column; gap: 0.5rem; }
-.tg { display: flex; align-items: center; gap: 0.6rem; border-radius: 0.8rem; padding: 0.4rem 0.5rem; flex-wrap: wrap; }
-.tg-head { font-weight: 600; border: 1px solid var(--fio); background: var(--marfim); padding: 0.35rem 0.7rem; border-radius: 0.5rem; white-space: nowrap; }
-.tg-items { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.tg-item { border: 1px solid var(--fio); background: var(--marfim); padding: 0.25rem 0.6rem; font-size: 0.88rem; border-radius: 0.5rem; }
-.tg-item.on { background: var(--folha); color: var(--areia); border-color: var(--folha); font-weight: 600; }
-.tg-all { background: #f5e6c8; }
-.tg-pres { background: #cfe8fc; }
-.tg-past { background: #f8d0d0; }
-.tg-fut { background: #f0e0b0; }
-.tg-ind { background: #c8e6d4; }
-.tg-subj { background: #e0d4f0; }
-.tg-irr { background: #f0d0c4; }
-.tg-inf { background: #d0e8d0; }
-.tg-impv { background: #f0e0c8; }
+.group-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; }
+.gbtn { min-height: 1.9rem; font-size: 0.82rem; font-weight: 600; border: 0; border-radius: 0.5rem; color: #fff; padding: 0.3rem 0.5rem; }
+.g-all { background: #b8860b; }
+.g-pres { background: #1a6fb5; }
+.g-past { background: #b33a3a; }
+.g-fut { background: #c47b0a; }
+.g-ind { background: #1e7a4a; }
+.g-subj { background: #6b3fa0; }
+.g-impv { background: #a65d2e; }
+.g-irr { background: #8b3a3a; }
+.g-inf { background: #2e7d6e; }
+.conj-divider { border: 0; border-top: 1px solid #17241c; margin: 0.7rem 0; }
+.tense-cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+.tcol { display: flex; flex-direction: column; gap: 0.3rem; }
+.tbtn { min-height: 1.7rem; font-size: 0.78rem; border: 0; border-radius: 0.4rem; color: #fff; padding: 0.25rem 0.4rem; text-align: left; }
+.tbtn.on { outline: 2px solid var(--tinta); }
+.t-pres { background: #1a6fb5; }
+.t-past { background: #b33a3a; }
+.t-fut { background: #c47b0a; }
+.t-subj { background: #6b3fa0; }
+.t-other { background: #2e7d6e; }
 .conj-modes .mode { min-height: 2.4rem; border-radius: 0.6rem; border: 1px solid var(--fio); background: var(--marfim); text-align: left; padding: 0 0.7rem; }
 .conj-modes .mode.on { background: var(--folha); color: var(--areia); border-color: var(--folha); }
 .custom-tenses { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0.6rem 0; }
@@ -649,16 +655,24 @@ dd { margin: 0; color: var(--musgo); }
         </div>
         <div class="conj-modes">
           <p class="hint">Tenses</p>
-          <div class="tense-groups">
-            <div class="tg tg-all"><button type="button" class="tg-head" data-act="mode" data-mode="all">All conjugations</button></div>
-            <div class="tg tg-pres"><button type="button" class="tg-head" data-act="mode" data-mode="present">All present</button><div class="tg-items">${TENSES.filter(t=>t.group==="present").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div></div>
-            <div class="tg tg-past"><button type="button" class="tg-head" data-act="mode" data-mode="past">All past</button><div class="tg-items">${TENSES.filter(t=>t.group==="past").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div></div>
-            <div class="tg tg-fut"><button type="button" class="tg-head" data-act="mode" data-mode="future">All future</button><div class="tg-items">${TENSES.filter(t=>t.group==="future").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div></div>
-            <div class="tg tg-ind"><button type="button" class="tg-head" data-act="mode" data-mode="indicative">All indicative</button></div>
-            <div class="tg tg-subj"><button type="button" class="tg-head" data-act="mode" data-mode="subjunctive">All subjunctive</button><div class="tg-items">${TENSES.filter(t=>t.group==="subjunctive").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div></div>
-            <div class="tg tg-inf"><button type="button" class="tg-head" data-act="mode" data-mode="infinitive">Infinitive</button><div class="tg-items">${TENSES.filter(t=>t.group==="infinitive").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div></div>
-            <div class="tg tg-impv"><button type="button" class="tg-head" data-act="mode" data-mode="imperative">Imperative</button><div class="tg-items">${TENSES.filter(t=>t.group==="imperative").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div></div>
-            <div class="tg tg-irr"><button type="button" class="tg-head" data-act="mode" data-mode="irregular">All irregular</button></div>
+          <div class="group-btns">
+            <button type="button" class="gbtn g-all" data-act="mode" data-mode="all">All conjugations</button>
+            <button type="button" class="gbtn g-pres" data-act="mode" data-mode="present">All Present</button>
+            <button type="button" class="gbtn g-past" data-act="mode" data-mode="past">All Past</button>
+            <button type="button" class="gbtn g-fut" data-act="mode" data-mode="future">All Future</button>
+            <button type="button" class="gbtn g-ind" data-act="mode" data-mode="indicative">All Indicative</button>
+            <button type="button" class="gbtn g-subj" data-act="mode" data-mode="subjunctive">All Subjunctive</button>
+            <button type="button" class="gbtn g-impv" data-act="mode" data-mode="imperative">All Imperative</button>
+            <button type="button" class="gbtn g-irr" data-act="mode" data-mode="irregular">All Irregular</button>
+            <button type="button" class="gbtn g-inf" data-act="mode" data-mode="infinitive">Personal Infinitive</button>
+          </div>
+          <hr class="conj-divider">
+          <div class="tense-cols">
+            <div class="tcol">${TENSES.filter(t=>t.group==="present").map(t=>`<button type="button" class="tbtn t-pres ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+            <div class="tcol">${TENSES.filter(t=>t.group==="past").map(t=>`<button type="button" class="tbtn t-past ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+            <div class="tcol">${TENSES.filter(t=>t.group==="future").map(t=>`<button type="button" class="tbtn t-fut ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+            <div class="tcol">${TENSES.filter(t=>t.group==="subjunctive").map(t=>`<button type="button" class="tbtn t-subj ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+            <div class="tcol">${TENSES.filter(t=>t.group==="infinitive"||t.group==="imperative").map(t=>`<button type="button" class="tbtn t-other ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
           </div>
         </div>
       </div>
