@@ -1040,6 +1040,7 @@ dd { margin: 0; color: var(--musgo); }
     const forms = src.map(x => x == null ? "—" : x);
     const b = base ? base[tenseId] : null;
     const irregular = src.map((x, i) => {
+      if (tenseId === "subj-fut") return false;
       if (x == null || x === "—") return false;
       if (!b) return false;
       const bb = b[i] == null ? null : b[i];
