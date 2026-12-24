@@ -32,6 +32,7 @@ button:disabled { cursor: default; opacity: 0.55; }
 h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 560; text-wrap: balance; }
 h1 { margin: 4px 0 0; font-size: 2.35rem; line-height: 1.05; }
 h2 { margin: 1.6rem 0 0; font-size: 1.6rem; }
+h2.section-head, .main-col .conjugator > h2, .main-col > h2:first-child { margin-top: 0.2rem; }
 h3.group { margin: 1.15rem 0 0.15rem; font-family: Outfit, ui-sans-serif, system-ui, sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ouro); }
 h4.sub { margin: 0.85rem 0 0.15rem; font-size: 1rem; font-weight: 600; }
 .clear { align-self: flex-start; margin: 0.75rem 1rem 0; min-height: 2.25rem; border-radius: 999px; border: 1px solid var(--fio); background: var(--marfim); color: var(--musgo); padding: 0 0.9rem; }
@@ -278,7 +279,9 @@ dd { margin: 0; color: var(--musgo); }
 
   const root = document.getElementById("app");
   const KEY = "portuguese-language-lab";
-  let screen = { name: "home", section: "all" };
+  let screen = { name: "home", section: "home" };
+  // Remembers the menu section so "Back to lessons" returns to the section the lesson was opened from.
+  let currentSection = "home";
   let confirmReset = false;
   let step = blankStep();
 
@@ -1588,7 +1591,9 @@ dd { margin: 0; color: var(--musgo); }
         return `<h3 class="group">${esc(group)}</h3>${plain.length ? `<ol class="list">${rows(plain)}</ol>` : ""}${nested}`;
       })
       .join("");
-    const section = screen.section || "all";
+    const section = screen.section || currentSection || "home";
+    currentSection = section;
+    const isHome = section === "home";
     const showPhrases = section === "phrases";
     const filtered = verbs.filter((lesson) => {
       if (section === "phrases" || section === "conjugator" || section === "reading") return false;
@@ -1627,6 +1632,7 @@ dd { margin: 0; color: var(--musgo); }
 
     const sidebar = `
       <nav class="sidebar">
+        <button type="button" class="nav-item ${section === "home" ? "active" : ""}" data-act="nav" data-section="home">Home</button>
         <button type="button" class="nav-item ${section === "all" ? "active" : ""}" data-act="nav" data-section="all">Verb Lab</button>
         <button type="button" class="nav-sub ${section === "Presente" ? "active" : ""}" data-act="nav" data-section="Presente">Presente</button>
         <button type="button" class="nav-sub ${section === "Passado" ? "active" : ""}" data-act="nav" data-section="Passado">Passado</button>
@@ -1644,22 +1650,21 @@ dd { margin: 0; color: var(--musgo); }
     return `<div class="layout">
       ${sidebar}
       <main class="pad main-col">
-        ${section === "reading" && readingState.storyId ? (() => { const st = getReadingStories().find((x) => x.id === readingState.storyId); return st ? readingStoryView(st) : readingListView(); })() : `
+        ${section === "reading" && readingState.storyId ? (() => { const st = getReadingStories().find((x) => x.id === readingState.storyId); return st ? readingStoryView(st) : readingListView(); })() : isHome ? `
         <p class="hello">${esc(greeting())}.</p>
         <h1>Portuguese Language Lab</h1>
-        <p class="lede">Type the verb, then hear the sentence on this device. Present, past, future, and the compound forms.</p>
         <img class="hero" src="botafogo-hero.jpg" alt="Botafogo Bay with the calçada portuguesa sidewalk and Sugarloaf Mountain">
-        ${section === "reading" ? readingListView() : `
         <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="label">Pick up where you left off:</span> <span class="where">${gloss(next ? next.title : verbs[0].title)}</span></button>
         <div class="stats"><div class="stat"><p>XP</p><strong>${progress.xp}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
-        ${section === "conjugator" ? conjugatorView() : section !== "phrases" ? `<h2>${section === "all" ? "Verb lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
+        ` : `
+        ${section === "reading" ? readingListView() : section === "conjugator" ? conjugatorView() : section !== "phrases" ? `<h2 class="section-head">${section === "all" ? "Verb Lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
         ${contentGroups || `<p class="hint">No lessons in this section yet.</p>`}` : ""}
-        ${showPhrases ? `<h2>Everyday phrases</h2>
+        ${showPhrases ? `<h2 class="section-head">Everyday phrases</h2>
         <ol class="list">${rows(phrases)}</ol>` : ""}
-        ${section !== "conjugator" ? `<button type="button" class="secondary" data-act="notes">Grammar notebook</button>
+        `}
+        ${!(section === "reading" && readingState.storyId) && section !== "conjugator" ? `<button type="button" class="secondary" data-act="notes">Grammar notebook</button>
         <button type="button" class="secondary" data-act="review" ${weak.length === 0 ? "disabled" : ""}>${weak.length === 0 ? "No mistakes waiting" : `Review mistakes (${weak.length})`}</button>
         ${progress.xp > 0 || progress.lastDay ? `<div class="reset">${confirmReset ? `<button type="button" class="secondary" data-act="keep">Keep it</button><button type="button" class="secondary" data-act="wipe">Yes, clear it</button>` : `<button type="button" class="link" data-act="ask-reset">Clear saved progress</button>`}</div>` : ""}` : ""}
-`}`}
       </main>
     </div>`;
   }
@@ -1899,6 +1904,7 @@ dd { margin: 0; color: var(--musgo); }
     const act = el.dataset.act;
     if (act === "nav") {
       screen.section = el.dataset.section;
+      currentSection = screen.section;
       if (screen.section === "reading") readingState.storyId = null;
       hideVocabTip();
       render();
@@ -1963,7 +1969,7 @@ dd { margin: 0; color: var(--musgo); }
       conjState.mode = "custom";
       render();
     } else if (act === "home") {
-      screen = { name: "home", section: screen.section || "all" };
+      screen = { name: "home", section: currentSection || "home" };
       render();
     } else if (act === "brief") {
       screen = { name: "brief", lessonId: el.dataset.id };
