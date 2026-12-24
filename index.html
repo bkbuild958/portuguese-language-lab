@@ -569,16 +569,33 @@ dd { margin: 0; color: var(--musgo); }
   function conjugate(inf, tenseId, useTu) {
     // Prefer the conjugador library for indicative tenses it covers
     const libMap = { pres: "p", imp: "pi", perf: "pp", fut: "fpte", cond: "fpto" };
-    if (typeof conjugar === "function" && libMap[tenseId]) {
+    if (typeof conjugar === "function") {
       try {
         const result = conjugar(inf);
-        const forms = result && result[libMap[tenseId]];
-        if (forms && forms.length === 6) {
-          const f = forms.slice();
-          if (!useTu) f[1] = f[2];
-          const regular = regularForms(inf, tenseId);
-          const irrFlags = f.map((form, i) => regular ? form !== regular[i] : false);
-          return { forms: f, irregular: irrFlags };
+        if (libMap[tenseId] && result && result[libMap[tenseId]]) {
+          const forms = result[libMap[tenseId]];
+          if (forms && forms.length === 6) {
+            const f = forms.slice();
+            if (!useTu) f[1] = f[2];
+            const regular = regularForms(inf, tenseId);
+            const irrFlags = f.map((form, i) => regular ? form !== regular[i] : false);
+            return { forms: f, irregular: irrFlags };
+          }
+        }
+        // Derive subjunctive imperfect and future from pretérito eles form
+        if ((tenseId === "subj-imp" || tenseId === "subj-fut") && result && result.pp) {
+          const eles = result.pp[5]; // eles pretérito
+          if (eles && eles.endsWith("ram")) {
+            const stem3 = eles.slice(0, -3); // drop -ram
+            let forms;
+            if (tenseId === "subj-imp") {
+              forms = [stem3+"sse", stem3+"sses", stem3+"sse", stem3+"ssemos", stem3+"sseis", stem3+"ssem"];
+            } else {
+              forms = [stem3+"r", stem3+"res", stem3+"r", stem3+"rmos", stem3+"rdes", stem3+"rem"];
+            }
+            if (!useTu) forms[1] = forms[2];
+            return { forms, irregular: forms.map(() => false) };
+          }
         }
       } catch (e) {}
     }
