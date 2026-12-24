@@ -241,6 +241,17 @@ dd { margin: 0; color: var(--musgo); }
   .story-body { padding: 1.1rem 1.05rem; font-size: 1.01rem; }
   .reading-title { font-size: 1.6rem; }
 }
+
+.story-translator { margin: 0.35rem 0 1rem; padding: 0.7rem 0.9rem; background: var(--marfim); border: 1px solid var(--fio); border-radius: 0.85rem; }
+.story-translator-form { display: flex; gap: 0.5rem; align-items: center; }
+.story-translator-form input { flex: 1; min-width: 0; padding: 0.45rem 0.75rem; font-size: 0.95rem; border: 1px solid var(--fio); border-radius: 0.65rem; background: #fffdf8; color: var(--tinta); }
+.story-translator-form button { flex: 0 0 auto; padding: 0.45rem 0.95rem; font-size: 0.9rem; font-weight: 600; border-radius: 0.65rem; border: 1px solid var(--folha); background: var(--folha); color: #fff; cursor: pointer; }
+.story-translator-form button:hover { opacity: 0.92; }
+.story-translator-result { margin: 0.5rem 0 0; font-size: 0.94rem; color: var(--tinta); line-height: 1.4; }
+.story-translator-result .tr-src { font-style: italic; color: var(--musgo); }
+.story-translator-result .tr-arrow { color: var(--ouro); margin: 0 0.35rem; }
+.story-translator-result .tr-out { font-weight: 600; color: var(--tinta); }
+.story-translator-result .tr-note { display: block; font-size: 0.8rem; color: var(--musgo); margin-top: 0.15rem; }
 </style>
 </head>
 <body>
@@ -1553,6 +1564,7 @@ dd { margin: 0; color: var(--musgo); }
       '<p class="reading-byline"><em>' + esc(story.author) + '</em> <span>(' + esc(story.authorDates) + ') · ' + story.year + ' · ' + esc(story.sourceBook) + '</span></p>' +
       '<div class="reading-context"><span class="reading-context-label">Author & Brazilian Historical Context</span>' + esc(story.context) + '</div>' +
       '<p class="vocab-legend"><span>Tip: Hover (or tap) any <span class="vocab-sample">highlighted word</span> for its meaning in context.</span></p>' +
+      '<div class="story-translator"><form class="story-translator-form" id="story-translator-form"><input type="text" id="story-translator-input" placeholder="Paste or type any Portuguese word or phrase to translate…" autocomplete="off" aria-label="Translate Portuguese word or phrase"><button type="submit">Translate</button></form><div class="story-translator-result" id="story-translator-result" hidden></div></div>' +
       '<div class="story-body">' + parasHtml + '</div>' +
       '<section class="reading-quiz"><h3>Reading Comprehension Questions</h3><p class="reading-quiz-sub">3 multiple-choice questions and 2 short-answer questions.</p>' + questionsHtml + '<div class="rq-actions">' + actionsHtml + '</div></section>' +
       '<p class="rq-source">Public-domain Brazilian literature · Source: <a href="' + esc(story.sourceUrl) + '" target="_blank" rel="noopener">' + esc(story.sourceBook) + ' (' + story.year + ')</a></p>' +
@@ -2161,6 +2173,41 @@ dd { margin: 0; color: var(--musgo); }
     if (activeVocabEl) hideVocabTip();
   });
   window.addEventListener("scroll", () => { if (activeVocabEl) hideVocabTip(); }, { passive: true });
+
+
+  document.addEventListener("submit", async (e) => {
+    const form = e.target && e.target.id === "story-translator-form" ? e.target : null;
+    if (!form) return;
+    e.preventDefault();
+    const input = document.getElementById("story-translator-input");
+    const out = document.getElementById("story-translator-result");
+    if (!input || !out) return;
+    const raw = input.value.trim();
+    if (!raw) { out.hidden = true; out.innerHTML = ""; return; }
+    out.hidden = false;
+    out.innerHTML = '<span class="tr-src">Translating…</span>';
+    const normWord = raw.toLowerCase().replace(/^[.,;:!?"“”‘’()\-—]+|[.,;:!?"“”‘’()\-—]+$/g, "");
+    const activeStory = readingState && readingState.storyId ? getReadingStories().find((x) => x.id === readingState.storyId) : null;
+    if (activeStory && activeStory.vocab) {
+      const hit = activeStory.vocab.find((v) => v.term.toLowerCase() === normWord);
+      if (hit) {
+        out.innerHTML = '<span class="tr-src">' + esc(raw) + '</span><span class="tr-arrow">→</span><span class="tr-out">' + esc(hit.def) + '</span><span class="tr-note">From this story’s vocabulary notes</span>';
+        return;
+      }
+    }
+    try {
+      const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(raw) + "&langpair=pt-BR|en";
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const translated = data && data.responseData && data.responseData.translatedText ? String(data.responseData.translatedText).trim() : "";
+      if (!translated || data.quotaFinished) throw new Error("No translation");
+      out.innerHTML = '<span class="tr-src">' + esc(raw) + '</span><span class="tr-arrow">→</span><span class="tr-out">' + esc(translated) + '</span>';
+    } catch (_) {
+      const gtUrl = "https://translate.google.com/?sl=pt&tl=en&text=" + encodeURIComponent(raw) + "&op=translate";
+      out.innerHTML = 'Could not reach the translator right now. <a href="' + esc(gtUrl) + '" target="_blank" rel="noopener">Open in Google Translate</a>';
+    }
+  });
 
   if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
   render();
