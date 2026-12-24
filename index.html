@@ -902,7 +902,7 @@ dd { margin: 0; color: var(--musgo); }
           </div>
         </div>
       </div>
-      <div class="conj-charts">${charts || (conjState.verb ? `<p class="hint">No forms for this selection.</p>` : "")}</div>
+      <div class="conj-charts">${charts || (conjState.verb ? `<p class="hint">No forms found. Check the infinitive (must end in -ar, -er, -ir, or be a known irregular like pôr).</p>` : "")}</div>
     </div>`;
   }
 
@@ -1234,9 +1234,9 @@ dd { margin: 0; color: var(--musgo); }
     if (event.target && event.target.id === "conj-form") {
       event.preventDefault();
       const input = document.getElementById("conj-verb");
-      let raw = (input ? input.value : "").trim().toLowerCase();
-      if (raw === "por") raw = "pôr";
-      conjState.verb = raw;
+      let raw = (input ? input.value : "").trim().toLowerCase().normalize("NFC");
+      const aliases = { por: "pôr", poer: "pôr" };
+      conjState.verb = aliases[raw] || raw;
       conjState.result = true;
       render();
     }
@@ -1252,9 +1252,9 @@ dd { margin: 0; color: var(--musgo); }
     } else if (act === "conj-submit") {
       event.preventDefault();
       const input = document.getElementById("conj-verb");
-      let raw = (input ? input.value : "").trim().toLowerCase();
-      if (raw === "por") raw = "pôr";
-      conjState.verb = raw;
+      let raw = (input ? input.value : "").trim().toLowerCase().normalize("NFC");
+      const aliases = { por: "pôr", poer: "pôr" };
+      conjState.verb = aliases[raw] || raw;
       conjState.result = true;
       render();
     } else if (act === "toggle-pron") {
