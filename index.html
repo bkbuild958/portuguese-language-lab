@@ -515,7 +515,7 @@ dd { margin: 0; color: var(--musgo); }
       })
       .join("");
     const section = screen.section || "all";
-    const showPhrases = section === "phrases" || section === "all";
+    const showPhrases = section === "phrases";
     const filtered = verbs.filter((lesson) => {
       if (section === "phrases") return false;
       if (section === "all") return true;
