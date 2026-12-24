@@ -528,7 +528,6 @@ dd { margin: 0; color: var(--musgo); }
     { id: "pres", name: "Presente", group: "present" },
     { id: "imp", name: "Imperfeito", group: "past" },
     { id: "perf", name: "Pretérito perfeito", group: "past" },
-    { id: "mqperf", name: "Mais-que-perfeito", group: "past" },
     { id: "fut", name: "Futuro do presente", group: "future" },
     { id: "cond", name: "Conditional", group: "future" },
         { id: "subj-pres", name: "Presente do subjuntivo", group: "subjunctive" },
@@ -775,7 +774,6 @@ dd { margin: 0; color: var(--musgo); }
       // Fallbacks for other tenses (simplified regular)
       if (tenseId === "fut") return { forms: [stem+ending+"ei", stem+ending+"ás", stem+ending+"á", stem+ending+"emos", stem+ending+"eis", stem+ending+"ão"], irregular: false };
       if (tenseId === "cond" || tenseId === "conditional") return { forms: [stem+ending+"ia", stem+ending+"ias", stem+ending+"ia", stem+ending+"íamos", stem+ending+"íeis", stem+ending+"iam"], irregular: false };
-      if (tenseId === "mqperf") return { forms: [stem+(isAr?"ara":"era"), stem+(isAr?"aras":"eras"), stem+(isAr?"ara":"era"), stem+(isAr?"áramos":"êramos"), stem+(isAr?"áreis":"êreis"), stem+(isAr?"aram":"eram")], irregular: false };
       if (tenseId === "subj-pres") return { forms: [stem+"e", stem+"es", stem+"e", stem+"emos", stem+"eis", stem+"em"], irregular: false };
       if (tenseId === "subj-imp") return { forms: [stem+(isAr?"asse":"esse"), stem+(isAr?"asses":"esses"), stem+(isAr?"asse":"esse"), stem+(isAr?"ássemos":"êssemos"), stem+(isAr?"ásseis":"êsseis"), stem+(isAr?"assem":"essem")], irregular: false };
       if (tenseId === "subj-fut") return { forms: [stem+(isAr?"ar":"er"), stem+(isAr?"ares":"eres"), stem+(isAr?"ar":"er"), stem+(isAr?"armos":"ermos"), stem+(isAr?"ardes":"erdes"), stem+(isAr?"arem":"erem")], irregular: false };
@@ -798,7 +796,7 @@ dd { margin: 0; color: var(--musgo); }
       if (conjState.mode === "present") return t.group === "present";
       if (conjState.mode === "past") return t.group === "past";
       if (conjState.mode === "future") return t.group === "future";
-      if (conjState.mode === "indicative") return ["pres","imp","perf","mqperf","fut","cond"].includes(t.id);
+      if (conjState.mode === "indicative") return ["pres","imp","perf","fut","cond"].includes(t.id);
       if (conjState.mode === "subjunctive") return t.group === "subjunctive";
       if (conjState.mode === "infinitive") return t.group === "infinitive";
       if (conjState.mode === "imperative") return t.group === "imperative";
@@ -1221,10 +1219,10 @@ dd { margin: 0; color: var(--musgo); }
       conjState.mode = el.dataset.mode;
       if (conjState.mode === "all") conjState.selected = new Set(TENSES.map(t => t.id));
       else if (conjState.mode === "present") conjState.selected = new Set(["pres"]);
-      else if (conjState.mode === "past") conjState.selected = new Set(["imp","perf","mqperf"]);
+      else if (conjState.mode === "past") conjState.selected = new Set(["imp","perf"]);
       else if (conjState.mode === "future") conjState.selected = new Set(["fut","cond"]);
       else if (conjState.mode === "subjunctive") conjState.selected = new Set(["subj-pres","subj-imp","subj-fut"]);
-      else if (conjState.mode === "indicative") conjState.selected = new Set(["pres","imp","perf","mqperf","fut","cond"]);
+      else if (conjState.mode === "indicative") conjState.selected = new Set(["pres","imp","perf","fut","cond"]);
       else if (conjState.mode === "infinitive") conjState.selected = new Set(["inf-pessoal"]);
       else if (conjState.mode === "imperative") conjState.selected = new Set(["imp-aff","imp-neg"]);
       else conjState.selected = new Set();
