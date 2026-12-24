@@ -36,7 +36,20 @@ h3.group { margin: 1.15rem 0 0.15rem; font-family: Outfit, ui-sans-serif, system
 h4.sub { margin: 0.85rem 0 0.15rem; font-size: 1rem; font-weight: 600; }
 .clear { align-self: flex-start; margin: 0.75rem 1rem 0; min-height: 2.25rem; border-radius: 999px; border: 1px solid var(--fio); background: var(--marfim); color: var(--musgo); padding: 0 0.9rem; }
 em { font-style: italic; }
-.page { max-width: 32rem; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+.page { max-width: 64rem; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+.layout { display: flex; gap: 1.5rem; align-items: flex-start; }
+.sidebar { flex: 0 0 14rem; position: sticky; top: 1rem; }
+.main-col { flex: 1; min-width: 0; }
+.nav-item, .nav-sub, .nav-sub2 { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0.45rem 0.6rem; border-radius: 0.6rem; color: var(--tinta); font-weight: 500; }
+.nav-item { font-weight: 600; margin-top: 0.4rem; }
+.nav-item.active, .nav-sub.active, .nav-sub2.active { background: var(--folha-soft); color: var(--folha); }
+.nav-sub { padding-left: 1.1rem; font-size: 0.95rem; color: var(--musgo); }
+.nav-sub2 { padding-left: 1.8rem; font-size: 0.9rem; color: var(--musgo); }
+.nav-item:hover, .nav-sub:hover, .nav-sub2:hover { background: var(--marfim); }
+@media (max-width: 720px) {
+  .layout { flex-direction: column; }
+  .sidebar { position: static; flex: none; width: 100%; }
+}
 .calcada { display: block; width: 100%; height: 1.75rem; }
 .pad { padding: 1.25rem 1.25rem 2.5rem; display: flex; flex-direction: column; gap: 0; flex: 1; }
 .hello { min-height: 1.75rem; margin: 0; font-family: Fraunces, Georgia, serif; font-style: italic; color: var(--folha); font-size: 1.15rem; }
@@ -165,7 +178,7 @@ dd { margin: 0; color: var(--musgo); }
 
   const root = document.getElementById("app");
   const KEY = "portuguese-language-lab";
-  let screen = { name: "home" };
+  let screen = { name: "home", section: "all" };
   let confirmReset = false;
   let step = blankStep();
 
@@ -501,22 +514,72 @@ dd { margin: 0; color: var(--musgo); }
         return `<h3 class="group">${esc(group)}</h3>${plain.length ? `<ol class="list">${rows(plain)}</ol>` : ""}${nested}`;
       })
       .join("");
-    return `<main class="pad">
-      <p class="hello">${esc(greeting())}.</p>
-      <h1>Portuguese Language Lab</h1>
-      <p class="lede">Type the verb, then hear the sentence on this device. Present, past, future, and the compound forms.</p>
-      ${img("notebook", "hero")}
-      <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="kicker">${next ? "Continue" : "Run it again"}</span><span class="continue-title">${gloss(next ? next.title : verbs[0].title)} <span aria-hidden="true">→</span></span></button>
-      <div class="stats"><div class="stat"><p>XP</p><strong>${progress.xp}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
-      <h2>Verb lab</h2>
-      <p class="hint">Type each form. Hear it uses this phone or computer’s Brazilian Portuguese voice.</p>
-      ${groups}
-      <h2>Everyday phrases</h2>
-      <ol class="list">${rows(phrases)}</ol>
-      <button type="button" class="secondary" data-act="notes">Grammar notebook</button>
-      <button type="button" class="secondary" data-act="review" ${weak.length === 0 ? "disabled" : ""}>${weak.length === 0 ? "No mistakes waiting" : `Review mistakes (${weak.length})`}</button>
-      ${progress.xp > 0 || progress.lastDay ? `<div class="reset">${confirmReset ? `<button type="button" class="secondary" data-act="keep">Keep it</button><button type="button" class="secondary" data-act="wipe">Yes, clear it</button>` : `<button type="button" class="link" data-act="ask-reset">Clear saved progress</button>`}</div>` : ""}
-    </main>`;
+    const section = screen.section || "all";
+    const filtered = verbs.filter((lesson) => {
+      if (section === "all") return true;
+      if (section === "Presente") return lesson.group === "Presente";
+      if (section === "Futuro") return lesson.group === "Futuro";
+      if (section === "Composto") return lesson.group === "Composto";
+      if (section === "Passado") return lesson.group === "Passado";
+      if (section === "Pretérito") return lesson.group === "Passado" && /Pretérito|pretérito|perf/i.test(lesson.title + lesson.id);
+      if (section === "Imperfeito") return lesson.group === "Passado" && /Imperfeito|imp/i.test(lesson.title + lesson.id);
+      if (section.startsWith("sub:")) {
+        const name = section.slice(4);
+        return lesson.subgroup === name;
+      }
+      return true;
+    });
+    const groupOrder = ["Presente", "Passado", "Futuro", "Composto"];
+    const contentGroups = groupOrder
+      .map((group) => {
+        const items = filtered.filter((lesson) => lesson.group === group);
+        if (!items.length) return "";
+        const plain = items.filter((lesson) => !lesson.subgroup);
+        const names = [];
+        items.forEach((lesson) => {
+          if (lesson.subgroup && !names.includes(lesson.subgroup)) names.push(lesson.subgroup);
+        });
+        const nested = names
+          .map((name) => {
+            const sub = items.filter((lesson) => lesson.subgroup === name);
+            return `<h4 class="sub">${esc(name)}</h4><ol class="list">${rows(sub)}</ol>`;
+          })
+          .join("");
+        return `<h3 class="group">${esc(group)}</h3>${plain.length ? `<ol class="list">${rows(plain)}</ol>` : ""}${nested}`;
+      })
+      .join("");
+
+    const sidebar = `
+      <nav class="sidebar">
+        <button type="button" class="nav-item ${section === "all" ? "active" : ""}" data-act="nav" data-section="all">Verb Lab</button>
+        <button type="button" class="nav-sub ${section === "Presente" ? "active" : ""}" data-act="nav" data-section="Presente">Presente</button>
+        <button type="button" class="nav-sub ${section === "Passado" ? "active" : ""}" data-act="nav" data-section="Passado">Passado</button>
+        <button type="button" class="nav-sub2 ${section === "Pretérito" ? "active" : ""}" data-act="nav" data-section="Pretérito">Pretérito</button>
+        <button type="button" class="nav-sub2 ${section === "Imperfeito" ? "active" : ""}" data-act="nav" data-section="Imperfeito">Imperfeito</button>
+        <button type="button" class="nav-sub ${section === "Futuro" ? "active" : ""}" data-act="nav" data-section="Futuro">Futuro</button>
+        <button type="button" class="nav-sub ${section === "Composto" ? "active" : ""}" data-act="nav" data-section="Composto">Composto</button>
+        <button type="button" class="nav-sub2 ${section === "sub:Particípio" ? "active" : ""}" data-act="nav" data-section="sub:Particípio">Particípio</button>
+        <button type="button" class="nav-sub2 ${section === "sub:Faz/há quanto tempo?" ? "active" : ""}" data-act="nav" data-section="sub:Faz/há quanto tempo?">Faz/há quanto tempo?</button>
+      </nav>`;
+
+    return `<div class="layout">
+      ${sidebar}
+      <main class="pad main-col">
+        <p class="hello">${esc(greeting())}.</p>
+        <h1>Portuguese Language Lab</h1>
+        <p class="lede">Type the verb, then hear the sentence on this device. Present, past, future, and the compound forms.</p>
+        ${img("notebook", "hero")}
+        <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="kicker">${next ? "Continue" : "Run it again"}</span><span class="continue-title">${gloss(next ? next.title : verbs[0].title)} <span aria-hidden="true">→</span></span></button>
+        <div class="stats"><div class="stat"><p>XP</p><strong>${progress.xp}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
+        <h2>${section === "all" ? "Verb lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
+        ${contentGroups || `<p class="hint">No lessons in this section yet.</p>`}
+        <h2>Everyday phrases</h2>
+        <ol class="list">${rows(phrases)}</ol>
+        <button type="button" class="secondary" data-act="notes">Grammar notebook</button>
+        <button type="button" class="secondary" data-act="review" ${weak.length === 0 ? "disabled" : ""}>${weak.length === 0 ? "No mistakes waiting" : `Review mistakes (${weak.length})`}</button>
+        ${progress.xp > 0 || progress.lastDay ? `<div class="reset">${confirmReset ? `<button type="button" class="secondary" data-act="keep">Keep it</button><button type="button" class="secondary" data-act="wipe">Yes, clear it</button>` : `<button type="button" class="link" data-act="ask-reset">Clear saved progress</button>`}</div>` : ""}
+      </main>
+    </div>`;
   }
 
   function brief() {
@@ -740,8 +803,11 @@ dd { margin: 0; color: var(--musgo); }
     const el = event.target.closest("[data-act]");
     if (!el || el.disabled) return;
     const act = el.dataset.act;
-    if (act === "home") {
-      screen = { name: "home" };
+    if (act === "nav") {
+      screen.section = el.dataset.section;
+      render();
+    } else if (act === "home") {
+      screen = { name: "home", section: screen.section || "all" };
       render();
     } else if (act === "brief") {
       screen = { name: "brief", lessonId: el.dataset.id };
@@ -843,4 +909,5 @@ dd { margin: 0; color: var(--musgo); }
 </script>
 </body>
 </html>
+
 
