@@ -101,7 +101,7 @@ em { font-style: italic; }
 .pad { padding: 1.25rem 1.25rem 2.5rem; display: flex; flex-direction: column; gap: 0; flex: 1; }
 .hello { min-height: 1.75rem; margin: 0; font-family: Fraunces, Georgia, serif; font-style: italic; color: var(--folha); font-size: 1.15rem; }
 .hello.tight { min-height: 0; line-height: 1; }
-.lede { margin: 0.75rem 0 0; color: var(--musgo); max-width: 24rem; }
+.lede { margin: 0.9rem 0 0; color: var(--musgo); width: 100%; text-align: left; }
 .hint { margin: 0.35rem 0 0; color: var(--musgo); font-size: 0.92rem; }
 .hero, .card-img { width: 100%; object-fit: cover; border: 1px solid var(--fio); background: var(--marfim); border-radius: 1.4rem; }
 .hero { height: 18rem; margin-top: 1.1rem; object-position: center 40%; }
@@ -1668,8 +1668,7 @@ dd { margin: 0; color: var(--musgo); }
         ${showPhrases ? `<h2 class="section-head">Everyday phrases</h2>
         <ol class="list">${rows(phrases)}</ol>` : ""}
         `}
-        ${!(section === "reading" && readingState.storyId) && section !== "conjugator" ? `<button type="button" class="secondary" data-act="notes">Grammar notebook</button>
-        <button type="button" class="secondary" data-act="review" ${weak.length === 0 ? "disabled" : ""}>${weak.length === 0 ? "No mistakes waiting" : `Review mistakes (${weak.length})`}</button>
+        ${!(section === "reading" && readingState.storyId) && section !== "conjugator" ? `<button type="button" class="secondary" data-act="review" ${weak.length === 0 ? "disabled" : ""}>${weak.length === 0 ? "No mistakes waiting" : `Review mistakes (${weak.length})`}</button>
         ${progress.xp > 0 || progress.lastDay ? `<div class="reset">${confirmReset ? `<button type="button" class="secondary" data-act="keep">Keep it</button><button type="button" class="secondary" data-act="wipe">Yes, clear it</button>` : `<button type="button" class="link" data-act="ask-reset">Clear saved progress</button>`}</div>` : ""}` : ""}
       </main>
     </div>`;
