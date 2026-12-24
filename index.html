@@ -59,9 +59,9 @@ em { font-style: italic; }
 .hero, .card-img { width: 100%; object-fit: cover; border: 1px solid var(--fio); background: var(--marfim); border-radius: 1.4rem; }
 .hero { height: 18rem; margin-top: 1.1rem; object-position: center 40%; }
 .card-img { height: 10rem; margin-bottom: 1rem; border-radius: 1rem; }
-.continue { margin-top: 1.25rem; border: 0; border-radius: 1rem; background: var(--folha); color: var(--areia); text-align: left; padding: 1rem 1.15rem; }
-.continue .kicker { display: block; color: #cfe3d6; font-size: 0.92rem; }
-.continue-title { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 0.25rem; font-family: Fraunces, Georgia, serif; font-size: 1.5rem; line-height: 1.15; }
+.continue { margin-top: 1.25rem; border: 0; border-radius: 1rem; background: var(--folha); color: var(--areia); text-align: left; padding: 1.1rem 1.25rem; font-size: 1.35rem; line-height: 1.3; font-family: Fraunces, Georgia, serif; }
+.continue .label { font-weight: 560; }
+.continue .where { font-weight: 500; opacity: 0.95; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
 .stat { border: 1px solid var(--fio); background: var(--marfim); border-radius: 1rem; padding: 0.75rem; }
 .stat p { margin: 0; color: var(--musgo); font-size: 0.78rem; }
@@ -572,7 +572,7 @@ dd { margin: 0; color: var(--musgo); }
         <h1>Portuguese Language Lab</h1>
         <p class="lede">Type the verb, then hear the sentence on this device. Present, past, future, and the compound forms.</p>
         <img class="hero" src="botafogo-hero.jpg" alt="Botafogo Bay with the calçada portuguesa sidewalk and Sugarloaf Mountain">
-        <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="kicker">${next ? "Continue" : "Run it again"}</span><span class="continue-title">${gloss(next ? next.title : verbs[0].title)} <span aria-hidden="true">→</span></span></button>
+        <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="label">Pick up where you left off:</span> <span class="where">${gloss(next ? next.title : verbs[0].title)}</span></button>
         <div class="stats"><div class="stat"><p>XP</p><strong>${progress.xp}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
         ${section !== "phrases" ? `<h2>${section === "all" ? "Verb lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
         ${contentGroups || `<p class="hint">No lessons in this section yet.</p>`}` : ""}
