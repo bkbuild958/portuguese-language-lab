@@ -619,7 +619,7 @@ dd { margin: 0; color: var(--musgo); }
     if (!useTu && forms[1]) forms[1] = forms[2];
     const regular = regularForms(inf, tenseId);
     const irrFlags = forms.map((f, i) => regular ? f !== regular[i] : false);
-    if (tenseId === "subj-fut" || tenseId === "inf-pessoal") irrFlags.fill(false);
+    if (tenseId === "subj-fut" || tenseId === "subj-imp" || tenseId === "inf-pessoal") irrFlags.fill(false);
     return { forms, irregular: irrFlags };
   }
 
