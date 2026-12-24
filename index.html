@@ -50,7 +50,22 @@ em { font-style: italic; }
 .conj-form { display: flex; gap: 0.5rem; margin: 0.8rem 0; }
 .conj-form input { flex: 1; }
 .conj-controls { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1.2rem; margin: 1rem 0; }
-.conj-pron label, .conj-modes .mode { display: block; margin: 0.3rem 0; }
+.pron-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.pron-btn { min-height: 2.4rem; border-radius: 0.6rem; border: 1px solid var(--fio); background: var(--marfim); }
+.pron-btn.on { background: var(--folha); color: var(--areia); border-color: var(--folha); }
+.pron-presets { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+.tense-groups { display: flex; flex-direction: column; gap: 0.6rem; }
+.tg { border-radius: 0.8rem; padding: 0.5rem; }
+.tg-head { width: 100%; text-align: left; font-weight: 600; border: 0; background: none; padding: 0.3rem 0.4rem; border-radius: 0.4rem; }
+.tg-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 0.2rem 0.6rem; font-size: 0.92rem; border-radius: 0.4rem; }
+.tg-item.on { font-weight: 600; }
+.tg-all { background: var(--ouro-soft); }
+.tg-pres { background: #e8f4fd; }
+.tg-past { background: #fde8e8; }
+.tg-fut { background: #f3ead4; }
+.tg-ind { background: var(--folha-soft); }
+.tg-subj { background: #efe8f8; }
+.tg-irr { background: var(--barro-soft); }
 .conj-modes .mode { min-height: 2.4rem; border-radius: 0.6rem; border: 1px solid var(--fio); background: var(--marfim); text-align: left; padding: 0 0.7rem; }
 .conj-modes .mode.on { background: var(--folha); color: var(--areia); border-color: var(--folha); }
 .custom-tenses { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0.6rem 0; }
@@ -577,7 +592,7 @@ dd { margin: 0; color: var(--musgo); }
     return { forms, irregular: false };
   }
 
-  let conjState = { verb: "", useTu: false, mode: "all", selected: new Set(), result: null };
+  let conjState = { verb: "", pronouns: new Set([0,2,3,5]), mode: "all", selected: new Set(), result: null };
 
   function conjugatorView() {
     const pronouns = conjState.useTu ? PRONOUNS_PT : PRONOUNS_BR;
@@ -593,11 +608,12 @@ dd { margin: 0; color: var(--musgo); }
       return false;
     });
 
+    const allPron = ["eu","tu","você/ele/ela","nós","vós","vocês/eles/elas"];
     const charts = conjState.result ? selectedTenses.map(t => {
-      const c = conjugate(conjState.verb, t.id, conjState.useTu);
+      const c = conjugate(conjState.verb, t.id, conjState.pronouns.has(1));
       if (!c) return "";
       if (conjState.mode === "irregular" && !c.irregular) return "";
-      const rows = pronouns.map((p, i) => `<tr><td class="pron">${esc(p)}</td><td class="${c.irregular ? "irr" : ""}">${esc(c.forms[i])}</td></tr>`).join("");
+      const rows = [...conjState.pronouns].sort().map(i => `<tr><td class="pron">${esc(allPron[i])}</td><td class="${c.irregular ? "irr" : ""}">${esc(c.forms[i])}</td></tr>`).join("");
       return `<div class="conj-card"><h3>${esc(t.name)}</h3><table class="conj-table">${rows}</table></div>`;
     }).filter(Boolean).join("") : "";
 
@@ -611,22 +627,27 @@ dd { margin: 0; color: var(--musgo); }
       <div class="conj-controls">
         <div class="conj-pron">
           <p class="hint">Pronouns</p>
-          <label><input type="radio" name="pron" value="br" ${!conjState.useTu ? "checked" : ""} data-act="pron"> Brazilian (você)</label>
-          <label><input type="radio" name="pron" value="pt" ${conjState.useTu ? "checked" : ""} data-act="pron"> Portugal (tu)</label>
+          <div class="pron-grid">
+            ${["eu","tu","você/ele/ela","nós","vós","vocês/eles/elas"].map((p,i) => `<button type="button" class="pron-btn ${conjState.pronouns.has(i)?"on":""}" data-act="toggle-pron" data-i="${i}">${esc(p)}</button>`).join("")}
+          </div>
+          <div class="pron-presets">
+            <button type="button" class="secondary" data-act="preset-pron" data-preset="br">Brazilian</button>
+            <button type="button" class="secondary" data-act="preset-pron" data-preset="pt">Portugal</button>
+          </div>
         </div>
         <div class="conj-modes">
           <p class="hint">Tenses</p>
-          <button type="button" class="mode ${conjState.mode==="all"?"on":""}" data-act="mode" data-mode="all">All conjugations</button>
-          <button type="button" class="mode ${conjState.mode==="present"?"on":""}" data-act="mode" data-mode="present">All present</button>
-          <button type="button" class="mode ${conjState.mode==="past"?"on":""}" data-act="mode" data-mode="past">All past</button>
-          <button type="button" class="mode ${conjState.mode==="future"?"on":""}" data-act="mode" data-mode="future">All future</button>
-          <button type="button" class="mode ${conjState.mode==="indicative"?"on":""}" data-act="mode" data-mode="indicative">All indicative</button>
-          <button type="button" class="mode ${conjState.mode==="subjunctive"?"on":""}" data-act="mode" data-mode="subjunctive">All subjunctive</button>
-          <button type="button" class="mode ${conjState.mode==="irregular"?"on":""}" data-act="mode" data-mode="irregular">All irregular</button>
-          <button type="button" class="mode ${conjState.mode==="custom"?"on":""}" data-act="mode" data-mode="custom">Select my own</button>
+          <div class="tense-groups">
+            <div class="tg tg-all"><button type="button" class="tg-head" data-act="mode" data-mode="all">All conjugations</button></div>
+            <div class="tg tg-pres"><button type="button" class="tg-head" data-act="mode" data-mode="present">All present</button>${TENSES.filter(t=>t.group==="present").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+            <div class="tg tg-past"><button type="button" class="tg-head" data-act="mode" data-mode="past">All past</button>${TENSES.filter(t=>t.group==="past").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+            <div class="tg tg-fut"><button type="button" class="tg-head" data-act="mode" data-mode="future">All future</button>${TENSES.filter(t=>t.group==="future").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+            <div class="tg tg-ind"><button type="button" class="tg-head" data-act="mode" data-mode="indicative">All indicative</button></div>
+            <div class="tg tg-subj"><button type="button" class="tg-head" data-act="mode" data-mode="subjunctive">All subjunctive</button>${TENSES.filter(t=>t.group==="subjunctive").map(t=>`<button type="button" class="tg-item ${conjState.selected.has(t.id)?"on":""}" data-act="toggle-tense" data-tense="${t.id}">${esc(t.name)}</button>`).join("")}</div>
+            <div class="tg tg-irr"><button type="button" class="tg-head" data-act="mode" data-mode="irregular">All irregular</button></div>
+          </div>
         </div>
       </div>
-      ${conjState.mode === "custom" ? `<div class="custom-tenses">${TENSES.map(t => `<label><input type="checkbox" data-act="toggle-tense" data-tense="${t.id}" ${conjState.selected.has(t.id)?"checked":""}> ${esc(t.name)}</label>`).join("")}</div>` : ""}
       <div class="conj-charts">${charts || (conjState.verb ? `<p class="hint">No forms for this selection.</p>` : "")}</div>
     </div>`;
   }
@@ -968,17 +989,28 @@ dd { margin: 0; color: var(--musgo); }
       conjState.verb = (input ? input.value : "").trim().toLowerCase();
       conjState.result = true;
       render();
-    } else if (act === "pron") {
-      conjState.useTu = el.value === "pt";
+    } else if (act === "toggle-pron") {
+      const i = Number(el.dataset.i);
+      if (conjState.pronouns.has(i)) conjState.pronouns.delete(i);
+      else conjState.pronouns.add(i);
+      render();
+    } else if (act === "preset-pron") {
+      conjState.pronouns = el.dataset.preset === "br" ? new Set([0,2,3,5]) : new Set([0,1,2,3,4,5]);
       render();
     } else if (act === "mode") {
       conjState.mode = el.dataset.mode;
-      if (conjState.mode === "custom" && conjState.selected.size === 0) conjState.selected.add("pres");
+      if (conjState.mode === "present") conjState.selected = new Set(["pres"]);
+      else if (conjState.mode === "past") conjState.selected = new Set(["imp","perf","mqperf"]);
+      else if (conjState.mode === "future") conjState.selected = new Set(["fut","cond"]);
+      else if (conjState.mode === "subjunctive") conjState.selected = new Set(["subj-pres","subj-imp","subj-fut"]);
+      else if (conjState.mode === "indicative") conjState.selected = new Set(["pres","imp","perf","mqperf","fut","cond"]);
+      else conjState.selected = new Set();
       render();
     } else if (act === "toggle-tense") {
       const id = el.dataset.tense;
       if (conjState.selected.has(id)) conjState.selected.delete(id);
       else conjState.selected.add(id);
+      conjState.mode = "custom";
       render();
     } else if (act === "home") {
       screen = { name: "home", section: screen.section || "all" };
