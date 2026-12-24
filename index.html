@@ -46,6 +46,8 @@ em { font-style: italic; }
 .nav-sub { padding-left: 1.1rem; font-size: 0.95rem; color: #0f2c5c; font-weight: 600; }
 .nav-sub2 { padding-left: 1.8rem; font-size: 0.9rem; color: #17241c; font-weight: 500; }
 .nav-item.active, .nav-sub.active, .nav-sub2.active { background: var(--folha-soft); }
+.nav-item-toggle { display: flex; align-items: center; justify-content: space-between; }
+.nav-caret { font-size: 0.8rem; color: var(--musgo); margin-left: 0.4rem; }
 
 .conjugator { max-width: 42rem; }
 .conj-form { display: flex; gap: 0.5rem; margin: 0.8rem 0; }
@@ -282,6 +284,7 @@ dd { margin: 0; color: var(--musgo); }
   let screen = { name: "home", section: "home" };
   // Remembers the menu section so "Back to lessons" returns to the section the lesson was opened from.
   let currentSection = "home";
+  let verbLabOpen = false;
   let confirmReset = false;
   let step = blankStep();
 
@@ -1633,7 +1636,8 @@ dd { margin: 0; color: var(--musgo); }
     const sidebar = `
       <nav class="sidebar">
         <button type="button" class="nav-item ${section === "home" ? "active" : ""}" data-act="nav" data-section="home">Home</button>
-        <button type="button" class="nav-item ${section === "all" ? "active" : ""}" data-act="nav" data-section="all">Verb Lab</button>
+        <button type="button" class="nav-item nav-item-toggle ${section === "all" ? "active" : ""}" data-act="nav" data-section="all" aria-expanded="${verbLabOpen}"><span>Verb Lab</span><span class="nav-caret" aria-hidden="true">${verbLabOpen ? "▾" : "▸"}</span></button>
+        ${verbLabOpen ? `
         <button type="button" class="nav-sub ${section === "Presente" ? "active" : ""}" data-act="nav" data-section="Presente">Presente</button>
         <button type="button" class="nav-sub ${section === "Passado" ? "active" : ""}" data-act="nav" data-section="Passado">Passado</button>
         <button type="button" class="nav-sub2 ${section === "Pretérito" ? "active" : ""}" data-act="nav" data-section="Pretérito">Pretérito</button>
@@ -1643,8 +1647,9 @@ dd { margin: 0; color: var(--musgo); }
         <button type="button" class="nav-sub2 ${section === "sub:Particípio" ? "active" : ""}" data-act="nav" data-section="sub:Particípio">Particípio</button>
         <button type="button" class="nav-sub2 ${section === "sub:Faz/há quanto tempo?" ? "active" : ""}" data-act="nav" data-section="sub:Faz/há quanto tempo?">Faz/há quanto tempo?</button>
         <button type="button" class="nav-sub ${section === "conjugator" ? "active" : ""}" data-act="nav" data-section="conjugator">Verb Conjugator</button>
-        <button type="button" class="nav-item ${section === "phrases" ? "active" : ""}" data-act="nav" data-section="phrases" style="margin-top:1.2rem">Everyday phrases</button>
-        <button type="button" class="nav-item ${section === "reading" ? "active" : ""}" data-act="nav" data-section="reading" style="margin-top:0.45rem">Reading Comprehension</button>
+        ` : ""}
+        <button type="button" class="nav-item ${section === "phrases" ? "active" : ""}" data-act="nav" data-section="phrases" style="margin-top:${verbLabOpen ? "0.9rem" : "0.4rem"}">Everyday phrases</button>
+        <button type="button" class="nav-item ${section === "reading" ? "active" : ""}" data-act="nav" data-section="reading" style="margin-top:0.4rem">Reading Comprehension</button>
       </nav>`;
 
     return `<div class="layout">
@@ -1656,7 +1661,7 @@ dd { margin: 0; color: var(--musgo); }
         <img class="hero" src="botafogo-hero.jpg" alt="Botafogo Bay with the calçada portuguesa sidewalk and Sugarloaf Mountain">
         <p class="lede">Welcome! Use the menu on the left to practice Brazilian Portuguese verbs, check any verb in the conjugator, listen to everyday phrases, or read classic Brazilian short stories with hoverable vocabulary.</p>
         <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="label">Pick up where you left off:</span> <span class="where">${gloss(next ? next.title : verbs[0].title)}</span></button>
-        <div class="stats"><div class="stat"><p>XP</p><strong>${progress.xp}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
+        <div class="stats"><div class="stat"><p>Exercises completed</p><strong>${Object.values(progress.stats).reduce((sum, stat) => sum + (stat.correct || 0), 0)}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
         ` : `
         ${section === "reading" ? readingListView() : section === "conjugator" ? conjugatorView() : section !== "phrases" ? `<h2 class="section-head">${section === "all" ? "Verb Lab" : section.startsWith("sub:") ? section.slice(4) : section}</h2>
         ${contentGroups || `<p class="hint">No lessons in this section yet.</p>`}` : ""}
@@ -1797,7 +1802,7 @@ dd { margin: 0; color: var(--musgo); }
       <h1>${headline}</h1>
       <p class="score">${screen.correct}<span> / ${screen.total}</span></p>
       <p class="lede">${detail}</p>
-      <p class="xp">+${xp} XP${screen.bonus ? `, including ${screen.bonus} for clearing it` : ""}</p>
+      <p class="xp">${screen.right} ${screen.right === 1 ? "exercise" : "exercises"} completed${screen.bonus ? " · Lesson cleared!" : ""}</p>
       ${misses ? `<h2>Misses</h2><ul class="list">${misses}</ul>` : ""}
       ${next ? `<button type="button" class="primary" data-act="brief" data-id="${esc(next.id)}">Next lesson</button>` : ""}
       ${screen.lessonId ? `<button type="button" class="secondary" data-act="again">Run this lesson again</button>` : ""}
@@ -1904,9 +1909,15 @@ dd { margin: 0; color: var(--musgo); }
     if (!el || el.disabled) return;
     const act = el.dataset.act;
     if (act === "nav") {
-      screen.section = el.dataset.section;
-      currentSection = screen.section;
-      if (screen.section === "reading") readingState.storyId = null;
+      const target = el.dataset.section;
+      if (target === "all") {
+        verbLabOpen = !verbLabOpen;
+      } else if (target !== "home" && target !== "phrases" && target !== "reading") {
+        verbLabOpen = true;
+      }
+      screen.section = target;
+      currentSection = target;
+      if (target === "reading") readingState.storyId = null;
       hideVocabTip();
       render();
     } else if (act === "open-story") {
