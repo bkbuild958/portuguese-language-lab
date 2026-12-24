@@ -821,9 +821,9 @@ dd { margin: 0; color: var(--musgo); }
     const pronouns = conjState.useTu ? PRONOUNS_PT : PRONOUNS_BR;
     const selectedTenses = TENSES.filter(t => {
       if (conjState.mode === "all") return true;
-      if (conjState.mode === "present") return t.group === "present";
-      if (conjState.mode === "past") return t.group === "past";
-      if (conjState.mode === "future") return t.group === "future";
+      if (conjState.mode === "present") return ["pres","subj-pres"].includes(t.id);
+      if (conjState.mode === "past") return ["imp","perf","subj-imp"].includes(t.id);
+      if (conjState.mode === "future") return ["fut","cond","subj-fut"].includes(t.id);
       if (conjState.mode === "indicative") return ["pres","imp","perf","fut","cond"].includes(t.id);
       if (conjState.mode === "subjunctive") return t.group === "subjunctive";
       if (conjState.mode === "infinitive") return t.group === "infinitive";
@@ -1262,9 +1262,9 @@ dd { margin: 0; color: var(--musgo); }
     } else if (act === "mode") {
       conjState.mode = el.dataset.mode;
       if (conjState.mode === "all") conjState.selected = new Set(TENSES.map(t => t.id));
-      else if (conjState.mode === "present") conjState.selected = new Set(["pres"]);
-      else if (conjState.mode === "past") conjState.selected = new Set(["imp","perf"]);
-      else if (conjState.mode === "future") conjState.selected = new Set(["fut","cond"]);
+      else if (conjState.mode === "present") conjState.selected = new Set(["pres","subj-pres"]);
+      else if (conjState.mode === "past") conjState.selected = new Set(["imp","perf","subj-imp"]);
+      else if (conjState.mode === "future") conjState.selected = new Set(["fut","cond","subj-fut"]);
       else if (conjState.mode === "subjunctive") conjState.selected = new Set(["subj-pres","subj-imp","subj-fut"]);
       else if (conjState.mode === "indicative") conjState.selected = new Set(["pres","imp","perf","fut","cond"]);
       else if (conjState.mode === "infinitive") conjState.selected = new Set(["inf-pessoal"]);
