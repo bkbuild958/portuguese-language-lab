@@ -1551,7 +1551,7 @@ dd { margin: 0; color: var(--musgo); }
       '<div class="reading-context"><span class="reading-context-label">Author & Brazilian Historical Context</span>' + esc(story.context) + '</div>' +
       '<p class="vocab-legend"><span>Tip: Hover (or tap) any <span class="vocab-sample">highlighted word</span> for its meaning in context.</span></p>' +
       '<div class="story-body">' + parasHtml + '</div>' +
-      '<section class="reading-quiz"><h3>Reading Comprehension Questions</h3><p class="reading-quiz-sub">3 multiple-choice questions and 2 short-answer questions (1–2 words in Portuguese).</p>' + questionsHtml + '<div class="rq-actions">' + actionsHtml + '</div></section>' +
+      '<section class="reading-quiz"><h3>Reading Comprehension Questions</h3><p class="reading-quiz-sub">3 multiple-choice questions and 2 short-answer questions.</p>' + questionsHtml + '<div class="rq-actions">' + actionsHtml + '</div></section>' +
       '<p class="rq-source">Public-domain Brazilian literature · Source: <a href="' + esc(story.sourceUrl) + '" target="_blank" rel="noopener">' + esc(story.sourceBook) + ' (' + story.year + ')</a></p>' +
     '</article>';
   }
@@ -1654,6 +1654,7 @@ dd { margin: 0; color: var(--musgo); }
         <p class="hello">${esc(greeting())}.</p>
         <h1>Portuguese Language Lab</h1>
         <img class="hero" src="botafogo-hero.jpg" alt="Botafogo Bay with the calçada portuguesa sidewalk and Sugarloaf Mountain">
+        <p class="lede">Welcome! Use the menu on the left to practice Brazilian Portuguese verbs, check any verb in the conjugator, listen to everyday phrases, or read classic Brazilian short stories with hoverable vocabulary.</p>
         <button type="button" class="continue" data-act="brief" data-id="${esc((next || lessons[0]).id)}"><span class="label">Pick up where you left off:</span> <span class="where">${gloss(next ? next.title : verbs[0].title)}</span></button>
         <div class="stats"><div class="stat"><p>XP</p><strong>${progress.xp}</strong></div><div class="stat"><p>Accuracy</p><strong>${pct == null ? "—" : pct + "%"}</strong></div></div>
         ` : `
