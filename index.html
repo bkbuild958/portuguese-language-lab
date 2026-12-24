@@ -548,53 +548,6 @@ dd { margin: 0; color: var(--musgo); }
     const isEr = ending === "er";
     const isIr = ending === "ir";
 
-    // General stem-change rules for any -ir verb
-    if ((tenseId === "pres" || tenseId === "subj-pres") && isIr) {
-      let s = stem;
-      let changed = false;
-      // pedir/medir and compounds: d→ç
-      if (/dir$/.test(inf) && !/guir$/.test(inf)) {
-        s = stem.replace(/d$/, "ç");
-        changed = true;
-      }
-      // -guir: e→i and gu→g (seguir, conseguir, perseguir…)
-      else if (/guir$/.test(inf)) {
-        s = stem.replace(/egu$/, "ig");
-        changed = true;
-      }
-      // any other -ir with e in the stem: e→i
-      else if (/e/.test(stem)) {
-        s = stem.replace(/e([^e]*)$/, "i$1");
-        changed = true;
-      }
-      // any -ir with o in the stem: o→u
-      else if (/o/.test(stem)) {
-        s = stem.replace(/o([^o]*)$/, "u$1");
-        changed = true;
-      }
-      if (changed && s !== stem) {
-        let forms = tenseId === "pres"
-          ? [s+"o", stem+"es", stem+"e", stem+"imos", stem+"is", stem+"em"]
-          : [s+"a", s+"as", s+"a", s+"amos", s+"ais", s+"am"];
-        if (!useTu) forms[1] = forms[2];
-        const regular = regularForms(inf, tenseId);
-        const irrFlags = forms.map((f, i) => regular ? f !== regular[i] : true);
-        return { forms, irregular: irrFlags };
-      }
-    }
-    // Orthographic changes in present subjunctive (-car, -gar, -çar)
-    if (tenseId === "subj-pres" && isAr) {
-      let s = stem;
-      if (inf.endsWith("car")) s = stem.slice(0, -1) + "qu";
-      else if (inf.endsWith("gar")) s = stem.slice(0, -1) + "gu";
-      else if (inf.endsWith("çar")) s = stem.slice(0, -1) + "c";
-      if (s !== stem) {
-        const forms = [s+"e", s+"es", s+"e", s+"emos", s+"eis", s+"em"];
-        if (!useTu) forms[1] = forms[2];
-        return { forms, irregular: forms.map(() => false) };
-      }
-    }
-
     if (!isAr && !isEr && !isIr) return null;
     const patterns = {
       ar: { pres: ["o","as","a","amos","ais","am"], imp: ["ava","avas","ava","ávamos","áveis","avam"], perf: ["ei","aste","ou","amos","astes","aram"] },
@@ -836,6 +789,53 @@ dd { margin: 0; color: var(--musgo); }
       const irrFlags = forms.map((f, i) => regular ? f !== regular[i] : true);
       if (tenseId === "subj-fut") irrFlags.fill(false);
       return { forms, irregular: irrFlags };
+    }
+
+    // General stem-change rules for any -ir verb
+    if ((tenseId === "pres" || tenseId === "subj-pres") && isIr) {
+      let s = stem;
+      let changed = false;
+      // pedir/medir and compounds: d→ç
+      if (/dir$/.test(inf) && !/guir$/.test(inf)) {
+        s = stem.replace(/d$/, "ç");
+        changed = true;
+      }
+      // -guir: e→i and gu→g (seguir, conseguir, perseguir…)
+      else if (/guir$/.test(inf)) {
+        s = stem.replace(/egu$/, "ig");
+        changed = true;
+      }
+      // any other -ir with e in the stem: e→i
+      else if (/e/.test(stem)) {
+        s = stem.replace(/e([^e]*)$/, "i$1");
+        changed = true;
+      }
+      // any -ir with o in the stem: o→u
+      else if (/o/.test(stem)) {
+        s = stem.replace(/o([^o]*)$/, "u$1");
+        changed = true;
+      }
+      if (changed && s !== stem) {
+        let forms = tenseId === "pres"
+          ? [s+"o", stem+"es", stem+"e", stem+"imos", stem+"is", stem+"em"]
+          : [s+"a", s+"as", s+"a", s+"amos", s+"ais", s+"am"];
+        if (!useTu) forms[1] = forms[2];
+        const regular = regularForms(inf, tenseId);
+        const irrFlags = forms.map((f, i) => regular ? f !== regular[i] : true);
+        return { forms, irregular: irrFlags };
+      }
+    }
+    // Orthographic changes in present subjunctive (-car, -gar, -çar)
+    if (tenseId === "subj-pres" && isAr) {
+      let s = stem;
+      if (inf.endsWith("car")) s = stem.slice(0, -1) + "qu";
+      else if (inf.endsWith("gar")) s = stem.slice(0, -1) + "gu";
+      else if (inf.endsWith("çar")) s = stem.slice(0, -1) + "c";
+      if (s !== stem) {
+        const forms = [s+"e", s+"es", s+"e", s+"emos", s+"eis", s+"em"];
+        if (!useTu) forms[1] = forms[2];
+        return { forms, irregular: forms.map(() => false) };
+      }
     }
 
     if (!isAr && !isEr && !isIr) return null;
