@@ -837,7 +837,7 @@ dd { margin: 0; color: var(--musgo); }
     const charts = conjState.result ? selectedTenses.map(t => {
       const c = conjugate(conjState.verb, t.id, conjState.pronouns.has(1));
       if (!c) return "";
-      if (conjState.mode === "irregular" && !c.irregular) return "";
+      if (conjState.mode === "irregular" && !(Array.isArray(c.irregular) ? c.irregular.some(Boolean) : c.irregular)) return "";
       const map = [0,1,2,2,3,4,5,5];
       const selected = [...conjState.pronouns].sort();
       const hasVoce = selected.includes(2);
