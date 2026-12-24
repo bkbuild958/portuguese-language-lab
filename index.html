@@ -547,6 +547,37 @@ dd { margin: 0; color: var(--musgo); }
     const isAr = ending === "ar";
     const isEr = ending === "er";
     const isIr = ending === "ir";
+
+    // Stem-changing -ir verbs
+    const stemChanges = {
+      e_i: ["seguir","conseguir","perseguir","prosseguir","sentir","mentir","servir","vestir","repetir","preferir","sugerir","divertir","conferir","competir","advertir","diferir","interferir","referir","transferir"],
+      o_u: ["dormir","cobrir","descobrir","tossir","engolir","subir","polir","sumir","consumir"],
+      pedir: ["pedir","medir","despedir","impedir"]
+    };
+    const isStem = stemChanges.e_i.includes(inf) || stemChanges.o_u.includes(inf) || stemChanges.pedir.includes(inf);
+    if (isStem && (tenseId === "pres" || tenseId === "subj-pres")) {
+      let s = stem;
+      if (stemChanges.e_i.includes(inf)) {
+        // e→i, and gu→g for seguir-type
+        s = stem.replace(/e([^e]*)$/, "i$1");
+        if (inf.endsWith("guir")) s = s.replace(/gu$/, "g");
+      } else if (stemChanges.o_u.includes(inf)) {
+        s = stem.replace(/o([^o]*)$/, "u$1");
+      } else if (stemChanges.pedir.includes(inf)) {
+        s = stem.replace(/d$/, "ç").replace(/e([^e]*)$/, "e$1"); // peço/peça
+      }
+      let forms;
+      if (tenseId === "pres") {
+        forms = [s+"o", stem+"es", stem+"e", stem+"imos", stem+"is", stem+"em"];
+      } else {
+        forms = [s+"a", s+"as", s+"a", s+"amos", s+"ais", s+"am"];
+      }
+      if (!useTu) forms[1] = forms[2];
+      const regular = regularForms(inf, tenseId);
+      const irrFlags = forms.map((f, i) => regular ? f !== regular[i] : true);
+      return { forms, irregular: irrFlags };
+    }
+
     if (!isAr && !isEr && !isIr) return null;
     const patterns = {
       ar: { pres: ["o","as","a","amos","ais","am"], imp: ["ava","avas","ava","ávamos","áveis","avam"], perf: ["ei","aste","ou","amos","astes","aram"] },
